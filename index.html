@@ -174,6 +174,14 @@ h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}.conmas h2.zona{margin:0
 .puntos i.si{opacity:1;background:var(--oliva)}
 .pasaFoto{display:none;position:absolute;top:calc(50% - 31px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 @media(hover:hover) and (pointer:fine){.pasaFoto{display:block}}
+.marco{position:relative}
+.lapizFoto{position:absolute;right:12px;bottom:12px;width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lapizFoto svg{width:22px;height:22px}
+.misFotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.misFotos .foto{width:100%;aspect-ratio:1;border-radius:12px}
+.misFotos button{position:absolute;right:4px;top:4px;width:40px;height:40px;border:2px solid #fff;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;cursor:pointer}
+.misFotos button svg{width:18px;height:18px}
+.misFotos small{position:absolute;left:0;right:0;bottom:0;padding:3px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;text-align:center}
 .fpaso{display:block;width:100%;max-width:420px;border-radius:14px;margin-top:10px}
 @media(min-width:600px){.carrusel{margin-top:14px}.carrete{border-radius:22px}}
 .nombre{font:600 26px/33px var(--serif);margin:16px 0 4px;overflow-wrap:anywhere}
@@ -333,7 +341,7 @@ a.op{color:inherit;text-decoration:none}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.15'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.16'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -1028,12 +1036,34 @@ const foto = (x, cl = '') => {
 const otras = x => (x.fotos || []).filter(f => FOTOS[f.k]).map(f => ({ ...f, u: FURL[f.k] ||= URL.createObjectURL(FOTOS[f.k]) }));
 let fotoVista = { id: '', i: 0 };
 function carrusel(x) {
-  const o = otras(x); if (!o.length) return foto(x, 'portada');
+  const o = otras(x), lapiz = `<button type="button" class="lapizFoto" onclick="hojaFotos()" aria-label="Añadir o quitar fotos">${mini(M.lapiz)}</button>`; if (!o.length) return `<div class="marco">${foto(x, 'portada')}${lapiz}</div>`;
   if (fotoVista.id !== x.id) fotoVista = { id: x.id, i: 0 };
-  const n = o.length + 1;
-  return `<div class="carrusel"><div class="carrete" tabindex="0" role="group" aria-label="${n} fotos. Desliza para verlas">${foto(x, 'portada')}${o.map(f => `<span class="foto portada">${svg('cuenco')}<img src="${esc(f.u)}" alt="" onerror="this.remove()"></span>`).join('')}</div>
+  const n = o.length + 1; fotoVista.i = Math.min(fotoVista.i, n - 1);
+  return `<div class="carrusel"><div class="marco"><div class="carrete" tabindex="0" role="group" aria-label="${n} fotos. Desliza para verlas">${foto(x, 'portada')}${o.map(f => `<span class="foto portada">${svg('cuenco')}<img src="${esc(f.u)}" alt="" onerror="this.remove()"></span>`).join('')}</div>${lapiz}</div>
     <span class="cuenta" aria-live="polite"></span><button type="button" class="pasaFoto" style="left:10px" onclick="pasaFoto(-1)" aria-label="Foto anterior">‹</button><button type="button" class="pasaFoto" style="right:10px" onclick="pasaFoto(1)" aria-label="Foto siguiente">›</button>
     <div class="puntos" aria-hidden="true">${'<i></i>'.repeat(n)}</div></div>`;
+}
+// El lápiz de la foto. Las que añade el usuario llevan «~m» en la clave y las de su nube «~1», «~2»…: así una puesta al día de la nube no pisa las suyas
+function hojaFotos() {
+  const x = receta(), id = x.id, o = otras(x);
+  abreHoja('Fotos de la receta', `<button type="button" class="b1" id="fm" style="margin-top:0">Añadir fotos</button><p style="margin:10px 0 0;color:var(--suave)">Puedes elegir varias a la vez. Se guardan en este dispositivo.</p>
+    ${x.foto || o.length ? `<div class="misFotos">${x.foto ? foto(x).replace('</span>', '<small>Principal</small></span>') : ''}${o.map((f, i) => `<span class="foto"><img src="${esc(f.u)}" alt="Foto ${i + 2}"><button type="button" data-k="${esc(f.k)}" aria-label="Quitar la foto ${i + 2}">${mini(M.equis)}</button></span>`).join('')}</div>` : ''}`);
+  $('fm').onclick = () => eligeFoto(bs => ponFotos(id, bs), true);
+  $('hojas').querySelectorAll('.misFotos button').forEach(b => b.onclick = () => cierraHoja(() => cambia(() => {
+    const y = datos.recetas.find(y => y.id === id), k = b.dataset.k; y.fotos = y.fotos.filter(f => f.k !== k); if (!k.includes('~m')) (y.quitadas ||= []).push(k); // la de la nube no vuelve
+  }, 'Foto quitada.')));
+}
+async function ponFotos(id, bs) {
+  const x = datos.recetas.find(y => y.id === id); if (!x || !bs.length) return;
+  const sello = Date.now().toString(36), ks = bs.map((b, i) => !x.foto && !i ? id : `${id}~m${sello}${i}`), antes = FOTOS[id]; // sin foto principal, la primera pasa a serlo
+  bs.forEach((b, i) => { FOTOS[ks[i]] = b; if (FURL[ks[i]]) { URL.revokeObjectURL(FURL[ks[i]]); delete FURL[ks[i]]; } });
+  try { await almacen('readwrite', s => s.put(FOTOS, 'fotos')); }
+  catch (e) { ks.forEach(k => delete FOTOS[k]); if (antes) FOTOS[id] = antes; return avisa('No se han podido guardar las fotos. Puede que no quede espacio.'); }
+  const hazlo = () => {
+    fotoVista = { id, i: x.foto ? otras(x).length + 1 : 0 };
+    cambia(() => { const y = datos.recetas.find(y => y.id === id); ks.forEach(k => { if (k === id) y.foto = 'propia'; else (y.fotos ||= []).push({ k, p: '' }); }); }, bs.length > 1 ? `${bs.length} fotos añadidas.` : 'Foto añadida.');
+  };
+  hoja ? cierraHoja(hazlo) : hazlo();
 }
 function marcaFoto() {
   const q = document.querySelector('#receta .puntos'); if (!q) return;
@@ -1151,7 +1181,7 @@ function editaReceta(x) {
     <div class="rotulo">Recetarios</div>${marcaRecetarios(y.cols)}
     <label for="ru">Enlace de la receta original</label><input id="ru" type="url" maxlength="500" value="${esc(y.url || '')}" placeholder="https://" autocomplete="off">
     <label for="ro">Notas</label><textarea id="ro" style="min-height:80px">${esc(y.nota || '')}</textarea>
-    <button class="b2" type="button" id="rf">${y.foto ? 'Cambiar la foto' : 'Poner una foto'}</button><button class="b1" type="submit">Guardar</button></form>`);
+    <button class="b2" type="button" id="rf">${y.foto ? 'Cambiar la foto principal' : 'Poner una foto'}</button><button class="b1" type="submit">Guardar</button></form>`);
   $('rf').onclick = () => eligeFoto(b => { fotoNueva = b; $('rf').textContent = 'Foto lista. Tocar para cambiarla'; });
   $('fr').onsubmit = e => {
     e.preventDefault(); const n = $('rn').value.trim(), lin = id => $(id).value.split('\n').map(t => t.trim()).filter(Boolean), num = id => Math.max(0, Math.round(+$(id).value)) || 0;
@@ -1167,17 +1197,19 @@ function editaReceta(x) {
     });
   };
 }
-function eligeFoto(hecho) {
-  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'archivoFoto'; f.hidden = true;
+function eligeFoto(hecho, varias) { // con «varias», devuelve una lista
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.multiple = !!varias; f.id = 'archivoFoto'; f.hidden = true;
   f.onchange = async () => {
-    const a = f.files[0]; f.remove(); if (!a) return;
-    try {
+    const as = [...f.files], bs = []; f.remove(); if (!as.length) return; if (varias) avisa('Preparando las fotos…');
+    for (const a of as) try {
       const b = await createImageBitmap(a), k = Math.min(1, 1000 / Math.max(b.width, b.height)), z = document.createElement('canvas');
-      z.width = Math.round(b.width * k); z.height = Math.round(b.height * k); z.getContext('2d').drawImage(b, 0, 0, z.width, z.height);
-      z.toBlob(q => q ? hecho(q) : avisa('No se ha podido leer esa foto.'), 'image/webp', .82);
-    } catch (e) { avisa('No se ha podido leer esa foto.'); }
+      z.width = Math.round(b.width * k); z.height = Math.round(b.height * k); z.getContext('2d').drawImage(b, 0, 0, z.width, z.height); b.close();
+      const q = await new Promise(ok => z.toBlob(ok, 'image/webp', .82)); if (q) bs.push(q);
+    } catch (e) {}
+    if (bs.length) await hecho(varias ? bs : bs[0]); const no = as.length - bs.length;
+    if (no) setTimeout(() => avisa(no === 1 ? 'No se ha podido leer una foto.' : `No se han podido leer ${no} fotos.`), bs.length ? 3500 : 0);
   };
-  document.body.append(f); f.click();
+  document.querySelectorAll('#archivoFoto').forEach(e => e.remove()); document.body.append(f); f.click();
 }
 const opcion = (i, t, f) => `<button type="button" class="op" onclick="cierraHoja(${f})">${mini(M[i])}${t}</button>`;
 function opcionesReceta() {
@@ -1269,8 +1301,9 @@ function importaRecetas(d) {
   let conFotos = 0;
   d.rec.forEach(x => {
     const y = Array.isArray(x?.mas) && idok(x.id) && datos.recetas.find(y => y.id === x.id); if (!y) return;
-    const f = x.mas.slice(0, 20).map((m, i) => ({ k: `${x.id}~${i + 1}`, p: txt(m?.paso), ok: m && fotoNube(m, `${x.id}~${i + 1}`) })).filter(m => m.ok).map(({ k, p }) => ({ k, p }));
-    if (f.length && !igual(f, y.fotos)) { y.fotos = f; conFotos++; }
+    const f = x.mas.slice(0, 20).map((m, i) => { const k = `${x.id}~${i + 1}`; return { k, p: txt(m?.paso), ok: m && !y.quitadas?.includes(k) && fotoNube(m, k) }; }).filter(m => m.ok).map(({ k, p }) => ({ k, p }));
+    f.push(...(y.fotos || []).filter(q => q.k.includes('~m'))); // las que ha añadido el usuario se quedan
+    if (f.length && !igual(f, y.fotos || [])) { y.fotos = f; conFotos++; }
   });
   if (nuevas.length || mejoras || conFotos || !datos.recNube) { datos.recNube = 1; guarda(); pinta(); }
   if (conFotos || nuevas.some(x => fotoNube(x))) almacen('readwrite', s => s.put(FOTOS, 'fotos')).catch(() => avisa('No se ha podido guardar la foto.'));
