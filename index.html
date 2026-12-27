@@ -230,7 +230,7 @@ h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.04'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.05'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -695,6 +695,7 @@ function mueve(i, d) {
 // ============================================================================
 // IMÁGENES DEL USUARIO: un archivo suyo que se guarda solo en este dispositivo (IndexedDB)
 // { app:'amablecooking', tipo:'imagenes', img:{ clave: webp en base64 } }
+// Llega de un archivo o de un enlace privado (#imagenes=clave) que lo pide a la nube del usuario
 // ============================================================================
 function almacen(modo, hacer) {
   return new Promise((ok, mal) => {
@@ -708,29 +709,53 @@ function dibURL(k) {
   return URLS[k] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(MIS[k]), x => x.charCodeAt(0))], { type: 'image/webp' }));
 }
 function ponImagenes(img) { Object.values(URLS).forEach(u => URL.revokeObjectURL(u)); URLS = {}; MIS = Object.assign(Object.create(null), img); pinta(); }
+function leeImagenes(txt) {
+  const d = JSON.parse(txt); if (d.app !== 'amablecooking' || d.tipo !== 'imagenes') throw 0;
+  const img = Object.fromEntries(Object.entries(d.img).filter(([, v]) => typeof v === 'string' && /^UklGR[\w+/]+=*$/.test(v) && v.length % 4 === 0));
+  if (!Object.keys(img).length) throw 0;
+  return img;
+}
+async function guardaImagenes(img) {
+  try { await almacen('readwrite', s => s.put(img, 'imagenes')); }
+  catch (e) { return avisa('No se han podido guardar las imágenes. Puede que falte espacio.'); }
+  navigator.storage?.persist?.().catch(() => {});
+  ponImagenes(img); avisa(`${Object.keys(img).length} imágenes cargadas.`);
+}
+const NUBE = 'https://amable-cooking-api.proud-hill-016b.workers.dev/imagenes', CLAVE_IMG = 'amablecooking-imagenes-clave';
+const claveImg = v => { try { return v === undefined ? localStorage.getItem(CLAVE_IMG) : v ? localStorage.setItem(CLAVE_IMG, v) : localStorage.removeItem(CLAVE_IMG); } catch (e) {} };
+async function traeImagenes(k) {
+  avisa('Cargando tus imágenes…');
+  let img;
+  try {
+    const q = await fetch(NUBE, { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' });
+    if (q.status === 401) { if (claveImg() === k) claveImg(''); return avisa('Ese enlace de imágenes ya no vale.'); }
+    if (!q.ok) throw 0;
+    img = leeImagenes(await q.text());
+  } catch (e) { return avisa('No se han podido cargar tus imágenes. Se intentará otra vez al abrir la app con internet.'); }
+  await guardaImagenes(img);
+}
+// Abrir el enlace privado: se queda con la clave y la quita de la dirección
+function enlaceImagenes() {
+  const k = (location.hash.match(/^#imagenes=([\w-]{20,80})$/) || [])[1]; if (!k) return false;
+  history.replaceState(history.state, '', location.pathname + location.search); claveImg(k); traeImagenes(k); return true;
+}
+addEventListener('hashchange', enlaceImagenes);
 function cargaImagenes() {
   const f = document.createElement('input'); f.type = 'file'; f.id = 'archivo'; f.hidden = true; // sin filtro: Drive a veces oculta los .json
   f.onchange = async () => {
     const a = f.files[0]; f.remove(); if (!a) return;
     let img;
-    try {
-      if (a.size > 2e7) throw 0;
-      const d = JSON.parse(await a.text()); if (d.app !== 'amablecooking' || d.tipo !== 'imagenes') throw 0;
-      img = Object.fromEntries(Object.entries(d.img).filter(([, v]) => typeof v === 'string' && /^UklGR[\w+/]+=*$/.test(v) && v.length % 4 === 0));
-      if (!Object.keys(img).length) throw 0;
-    } catch (e) { return avisa('Ese archivo no es el de las imágenes de Amable Cooking.'); }
-    try { await almacen('readwrite', s => s.put(img, 'imagenes')); }
-    catch (e) { return avisa('No se han podido guardar las imágenes. Puede que falte espacio.'); }
-    navigator.storage?.persist?.().catch(() => {});
-    ponImagenes(img); avisa(`${Object.keys(img).length} imágenes cargadas.`);
+    try { if (a.size > 2e7) throw 0; img = leeImagenes(await a.text()); }
+    catch (e) { return avisa('Ese archivo no es el de las imágenes de Amable Cooking.'); }
+    await guardaImagenes(img);
   };
   document.body.append(f); f.click();
 }
 async function quitaImagenes() {
   try { await almacen('readwrite', s => s.delete('imagenes')); } catch (e) { return avisa('No se han podido quitar las imágenes.'); }
-  ponImagenes(); avisa('Imágenes quitadas. Vuelven los iconos de la app.');
+  claveImg(''); ponImagenes(); avisa('Imágenes quitadas. Vuelven los iconos de la app.');
 }
-almacen('readonly', s => s.get('imagenes')).then(img => { if (img) ponImagenes(img); }).catch(() => {});
+almacen('readonly', s => s.get('imagenes')).catch(() => {}).then(img => { if (img) ponImagenes(img); if (!enlaceImagenes() && !img && claveImg()) traeImagenes(claveImg()); });
 
 // ============================================================================
 // MENÚ ☰, AVISOS, INSTALAR Y ACTUALIZAR
