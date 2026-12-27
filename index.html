@@ -70,8 +70,7 @@ html.oscuro .pi-seal::before{background-color:#fff}
 .tarjeta span{min-width:0}
 .tarjeta b{display:block;font-size:18px;line-height:24px;overflow-wrap:anywhere}
 .tarjeta small{display:block;font-size:14px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tarjeta.nueva{border-style:dashed;background:none}
-.tarjeta.nueva>svg{color:var(--icono)}
+.conmas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 #inicio .sellos{margin-top:auto}
 
 /* Barra fija */
@@ -143,7 +142,7 @@ h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
 .sug .toca{min-height:104px}
 
 /* Recetas */
-h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}
+h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}.conmas h2.zona{margin:0}
 #recetas,#receta{padding-bottom:40px}
 .busca{width:100%;height:48px;margin:14px 0 4px;border:1px solid var(--raya);border-radius:14px;background:var(--carta);padding:0 14px}
 .colecs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
@@ -261,7 +260,7 @@ a.op{color:inherit;text-decoration:none}
     <h1 class="marca"><b>Amable</b> Cooking</h1>
     <p>Tu lista de la compra y tus recetas.</p>
   </div>
-  <h2 class="zona">Listas de la compra</h2>
+  <div class="conmas"><h2 class="zona">Listas de la compra</h2><button type="button" class="redondo nueva" onclick="hojaNombre()" aria-label="Nueva lista"><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="tarjetas" id="tarjetas"></div>
   <h2 class="zona">Recetas</h2>
   <div class="tarjetas" id="tarjetasRec"></div>
@@ -320,7 +319,7 @@ a.op{color:inherit;text-decoration:none}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.10'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.11'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -587,7 +586,7 @@ function pintaInicio() {
   $('tarjetas').innerHTML = datos.listas.map(l => {
     const f = faltan(l);
     return `<button type="button" class="tarjeta" onclick="abreLista('${l.id}')">${svg('bolsa')}<span><b>${esc(l.nombre)}</b><small>${f.length ? plural(f.length, 'producto', 'productos') + ': ' + esc(f.map(x => x.n).slice(0, 6).join(', ')) : 'Nada pendiente'}</small></span></button>`;
-  }).join('') + `<button type="button" class="tarjeta nueva" onclick="hojaNombre()">${mini(M.mas)}<span><b>Nueva lista</b><small>Para otra tienda o para otra persona</small></span></button>`;
+  }).join('') || '<p style="margin:4px 0;color:var(--suave)">No tienes ninguna lista. Crea una con el +.</p>';
   const n = datos.recetas.length;
   $('tarjetasRec').innerHTML = `<button type="button" class="tarjeta" onclick="ve({ p: 'recetas', c: '' })">${svg('cuenco')}<span><b>Mis recetas</b><small>${n ? plural(n, 'receta', 'recetas') + (datos.cols.length ? ': ' + esc(datos.cols.map(x => x.n).join(', ')) : '') : 'Guarda aquí las que te gustan'}</small></span></button>`;
 }
@@ -1027,6 +1026,7 @@ const escala = (t, f) => f === 1 ? t : t.replace(RNUM, (_, a, s, b) => cifra(val
 const factor = x => x.r && raciones[x.id] ? raciones[x.id] / x.r : 1;
 const lineas = (a, f = 1) => a.map(t => /:$/.test(t) ? `<li class="grupo">${esc(t.slice(0, -1))}</li>` : `<li>${esc(escala(t, f))}</li>`).join('');
 function pintaReceta(x) {
+  if (navigator.share) fotoEnviar(x);
   const ing = pestana === 'ing', r = raciones[x.id] || x.r, u = enlace(x.url);
   $('tituloRec').textContent = datos.cols.find(c => c.id === pantalla.c)?.n || 'Receta';
   $('cuerpoRec').innerHTML = `${foto(x, 'portada')}<h2 class="nombre">${esc(x.n)}</h2>${u ? `<a class="origen" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la original${x.fuente ? ' en ' + esc(x.fuente) : ''}</a>` : x.fuente ? `<span class="origen">${esc(x.fuente)}</span>` : ''}
@@ -1139,12 +1139,36 @@ function textoReceta(x) {
   if (u) t.push('', (x.pasos.length ? 'Receta original: ' : 'Los pasos están aquí: ') + u);
   return t.join('\n');
 }
+// La foto se prepara al abrir la receta, para tenerla lista al compartir. Va en JPEG: en WebP, WhatsApp la toma por un sticker
+const PARAENVIAR = {};
+function fotoEnviar(x) {
+  const u = enlace(x.foto), de = x.foto === 'propia' ? FOTOS[x.id] : u; if (!de) return Promise.resolve(null);
+  const g = PARAENVIAR[x.id]; if (g?.de === de) return g.p;
+  const p = (async () => {
+    let b = de;
+    if (u) {
+      const mia = new URL(u).host === 'art.whisk.com'; if (mia && !claveImg()) return null;
+      const q = await (mia ? fetch(NUBE + 'foto?u=' + encodeURIComponent(u), { headers: { Authorization: 'Bearer ' + claveImg() } }) : fetch(u, { referrerPolicy: 'no-referrer' })); if (!q.ok) throw 0;
+      b = await q.blob();
+    }
+    const m = await createImageBitmap(b), k = Math.min(1, 1600 / Math.max(m.width, m.height)), z = document.createElement('canvas');
+    z.width = Math.round(m.width * k); z.height = Math.round(m.height * k); const g = z.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, z.width, z.height); g.drawImage(m, 0, 0, z.width, z.height);
+    const j = await new Promise(ok => z.toBlob(ok, 'image/jpeg', .88)); if (!j) throw 0;
+    return new File([j], (llano(x.n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'receta') + '.jpg', { type: 'image/jpeg' });
+  })().catch(() => { delete PARAENVIAR[x.id]; return null; }); // si falla, se vuelve a intentar
+  PARAENVIAR[x.id] = { de, p }; return p;
+}
 // El menú de compartir del móvil (WhatsApp, correo…); donde no lo hay, las mismas opciones a mano
 async function enviaReceta() {
-  const x = receta(), t = textoReceta(x);
-  if (navigator.share) { try { return await navigator.share({ title: x.n, text: t }); } catch (e) { if (e.name === 'AbortError') return; } }
+  const x = receta(), t = textoReceta(x), f = await Promise.race([fotoEnviar(x), new Promise(ok => setTimeout(ok, 3500, null))]); // el permiso del toque dura unos 5 segundos
+  if (navigator.share) {
+    const con = f && navigator.canShare?.({ files: [f] });
+    try { await navigator.share(con ? { title: x.n, text: t, files: [f] } : { title: x.n, text: t }); if (x.foto && !con) avisa('Compartida sin la foto: no se ha podido cargar.'); return; }
+    catch (e) { if (e.name === 'AbortError') return; if (e.name === 'NotAllowedError') return avisa('Ya está lista. Pulsa Compartir otra vez.'); }
+  }
   const q = encodeURIComponent(t);
-  abreHoja('Compartir la receta', `<a class="op" href="https://wa.me/?text=${q}" target="_blank" rel="noopener noreferrer">${mini(M.chat)}WhatsApp</a><a class="op" href="mailto:?subject=${encodeURIComponent(x.n)}&body=${q}">${mini(M.correo)}Correo</a><button type="button" class="op" id="ct">${mini(M.copia)}Copiar el texto</button>`);
+  abreHoja('Compartir la receta', `<a class="op" href="https://wa.me/?text=${q}" target="_blank" rel="noopener noreferrer">${mini(M.chat)}WhatsApp</a><a class="op" href="mailto:?subject=${encodeURIComponent(x.n)}&body=${q}">${mini(M.correo)}Correo</a><button type="button" class="op" id="ct">${mini(M.copia)}Copiar el texto</button>${f ? `<button type="button" class="op" id="cf">${mini(M.imagen)}Guardar la foto</button>` : ''}`);
+  if (f) $('cf').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
   $('ct').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; } cierraHoja(() => avisa(ok ? 'Receta copiada. Pégala donde quieras.' : 'No se ha podido copiar la receta.')); };
 }
 function opcionesRecetas() {
@@ -1255,7 +1279,7 @@ async function actualizarYa() {
   catch (e) { t.textContent = 'No hay conexión. Prueba otra vez.'; }
 }
 
-// A quien ya usaba la app se le crea una vez la lista Mercadona. Después (o si es nuevo) está en «Nueva lista»
+// A quien ya usaba la app se le crea una vez la lista Mercadona. Después (o si es nuevo) está en el + de las listas
 if (!datos.mer) { datos.mer = 1; if (!datos.listas.some(deMer)) datos.listas.unshift(listaMercadona()); }
 const porEnlace = enlaceImagenes(); // antes de tocar el historial, para que la clave no se quede en él
 guarda(); arranca();
