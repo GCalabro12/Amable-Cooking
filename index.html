@@ -163,6 +163,19 @@ h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}.conmas h2.zona{margin:0
 .portada{width:100%;aspect-ratio:16/11;border-radius:0 0 22px 22px}
 @media(min-width:600px){.portada{border-radius:22px;margin-top:14px}}
 .portada svg{width:80px;height:80px}
+/* Varias fotos: se deslizan con el dedo; con ratón, también con las flechas */
+.carrusel{position:relative}
+.carrete{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0 0 22px 22px}
+.carrete::-webkit-scrollbar{display:none}
+.carrete .portada{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:0;margin:0}
+.cuenta{position:absolute;right:12px;top:12px;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:14px;font-weight:700;pointer-events:none}
+.puntos{display:flex;justify-content:center;gap:7px;padding:10px 0 0}
+.puntos i{width:8px;height:8px;border-radius:50%;background:var(--icono);opacity:.35}
+.puntos i.si{opacity:1;background:var(--oliva)}
+.pasaFoto{display:none;position:absolute;top:calc(50% - 31px);width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.pasaFoto{display:block}}
+.fpaso{display:block;width:100%;max-width:420px;border-radius:14px;margin-top:10px}
+@media(min-width:600px){.carrusel{margin-top:14px}.carrete{border-radius:22px}}
 .nombre{font:600 26px/33px var(--serif);margin:16px 0 4px;overflow-wrap:anywhere}
 .lineaRec{display:flex;align-items:center;gap:4px}
 .recetario{min-width:0;min-height:44px;padding:4px 0;text-align:left;font-size:15px;color:var(--suave);overflow-wrap:anywhere}
@@ -320,7 +333,7 @@ a.op{color:inherit;text-decoration:none}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.14'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.15'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -1011,6 +1024,37 @@ const foto = (x, cl = '') => {
   const u = x?.foto === 'propia' ? FOTOS[x.id] && (FURL[x.id] ||= URL.createObjectURL(FOTOS[x.id])) : enlace(x?.foto);
   return `<span class="foto ${cl}">${svg('cuenco')}${u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 };
+// Más fotos de una receta: x.fotos = [{ k: clave en FOTOS, p: paso al que acompaña, o '' }]. Todas van en el carrusel; las que tienen paso, también en Preparación
+const otras = x => (x.fotos || []).filter(f => FOTOS[f.k]).map(f => ({ ...f, u: FURL[f.k] ||= URL.createObjectURL(FOTOS[f.k]) }));
+let fotoVista = { id: '', i: 0 };
+function carrusel(x) {
+  const o = otras(x); if (!o.length) return foto(x, 'portada');
+  if (fotoVista.id !== x.id) fotoVista = { id: x.id, i: 0 };
+  const n = o.length + 1;
+  return `<div class="carrusel"><div class="carrete" tabindex="0" role="group" aria-label="${n} fotos. Desliza para verlas">${foto(x, 'portada')}${o.map(f => `<span class="foto portada">${svg('cuenco')}<img src="${esc(f.u)}" alt="" onerror="this.remove()"></span>`).join('')}</div>
+    <span class="cuenta" aria-live="polite"></span><button type="button" class="pasaFoto" style="left:10px" onclick="pasaFoto(-1)" aria-label="Foto anterior">‹</button><button type="button" class="pasaFoto" style="right:10px" onclick="pasaFoto(1)" aria-label="Foto siguiente">›</button>
+    <div class="puntos" aria-hidden="true">${'<i></i>'.repeat(n)}</div></div>`;
+}
+function marcaFoto() {
+  const q = document.querySelector('#receta .puntos'); if (!q) return;
+  [...q.children].forEach((e, i) => e.classList.toggle('si', i === fotoVista.i)); document.querySelector('#receta .cuenta').textContent = `${fotoVista.i + 1}/${q.children.length}`;
+}
+// Al plegar o girar el móvil el navegador puede saltar solo a otra foto: ese salto no cuenta y se vuelve a la que se estaba viendo
+let medida = '';
+const mideFoto = c => `${innerWidth}x${innerHeight}x${c.clientWidth}`;
+function colocaFoto() { const c = document.querySelector('#receta .carrete'); if (!c || !c.clientWidth) return; medida = mideFoto(c); c.scrollLeft = fotoVista.i * c.clientWidth; }
+function ponCarrete() { // al cambiar de pestaña o de raciones se queda en la misma foto
+  const c = document.querySelector('#receta .carrete'); if (!c) return;
+  colocaFoto(); marcaFoto();
+  c.addEventListener('scroll', () => {
+    if (!c.isConnected || !c.clientWidth) return; if (mideFoto(c) !== medida) return colocaFoto();
+    const i = Math.round(c.scrollLeft / c.clientWidth); if (i !== fotoVista.i) { fotoVista.i = i; marcaFoto(); }
+  }, { passive: true });
+  new ResizeObserver(() => { if (mideFoto(c) !== medida) colocaFoto(); }).observe(c);
+}
+addEventListener('resize', () => { colocaFoto(); requestAnimationFrame(colocaFoto); });
+function pasaFoto(d) { const c = document.querySelector('#receta .carrete'), n = c.children.length; c.scrollTo({ left: (fotoVista.i + d + n) % n * c.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+const pasosConFotos = x => { const o = otras(x); return x.pasos.map(t => /:$/.test(t) ? lineas([t]) : `<li>${esc(t)}${o.filter(f => f.p === t).map(f => `<img class="fpaso" src="${esc(f.u)}" alt="Foto de este paso" onerror="this.remove()">`).join('')}</li>`).join(''); };
 const deCol = c => datos.recetas.filter(x => x.cols.includes(c));
 function pintaRecetas() {
   const c = datos.cols.find(x => x.id === pantalla.c), q = llano($('buscaRec').value), todas = c ? deCol(c.id) : datos.recetas;
@@ -1039,14 +1083,15 @@ function pintaReceta(x) {
   if (navigator.share) fotoEnviar(x);
   const ing = pestana === 'ing', r = raciones[x.id] || x.r, u = enlace(x.url);
   $('tituloRec').textContent = datos.cols.find(c => c.id === pantalla.c)?.n || 'Receta';
-  $('cuerpoRec').innerHTML = `${foto(x, 'portada')}<h2 class="nombre">${esc(x.n)}</h2>${u ? `<a class="origen" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la original${x.fuente ? ' en ' + esc(x.fuente) : ''}</a>` : x.fuente ? `<span class="origen">${esc(x.fuente)}</span>` : ''}
+  $('cuerpoRec').innerHTML = `${carrusel(x)}<h2 class="nombre">${esc(x.n)}</h2>${u ? `<a class="origen" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la original${x.fuente ? ' en ' + esc(x.fuente) : ''}</a>` : x.fuente ? `<span class="origen">${esc(x.fuente)}</span>` : ''}
     <div class="lineaRec"><button type="button" class="recetario" onclick="hojaRecetarios()" aria-label="${esc(enRecetarios(x) ? 'Recetario: ' + enRecetarios(x) : 'Sin recetario')}. Cambiar"><span>${enRecetarios(x) ? `Recetario: <b>${esc(enRecetarios(x))}</b>` : 'Sin recetario. <b>Elegir uno</b>'}</span></button><button type="button" id="compa" onclick="enviaReceta()" aria-label="Compartir la receta">${mini(M.comparte)}</button></div>
     <p class="datos">${[x.prep && 'Preparar: ' + minutos(x.prep), x.coc && 'Cocinar: ' + minutos(x.coc)].filter(Boolean).join(' · ')}</p>
     <div class="tres">${[['ing', 'Ingredientes'], ['pas', 'Preparación']].map(([v, n]) => `<button type="button" aria-pressed="${v === pestana}" onclick="ponPestana('${v}')">${n}</button>`).join('')}</div>
     ${ing ? `${r ? `<div class="racion"><button type="button" class="redondo" onclick="masRaciones(-1)" ${r > 1 ? '' : 'disabled'} aria-label="Menos raciones">${mini(M.menos)}</button><b aria-live="polite">${plural(r, 'ración', 'raciones')}</b><button type="button" class="redondo" onclick="masRaciones(1)" aria-label="Más raciones">${mini(M.mas)}</button></div>` : ''}
       ${x.ing.length ? `<ul class="ings">${lineas(x.ing, factor(x))}</ul><button type="button" class="b1" onclick="hojaCompra()">Añadir a la lista de la compra</button>` : '<p class="datos">Esta receta no tiene ingredientes apuntados.</p>'}`
-      : x.pasos.length ? `<ol class="pasos">${lineas(x.pasos)}</ol>` : u ? deInsta(u) ? `<p class="datos">Esta receta no tiene los pasos apuntados. Puedes escribirlos con los tres puntos → «Cambiar la receta».</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la publicación</a>` : `<p class="datos">Los pasos están en la receta original.</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver los pasos</a>` : '<p class="datos">Esta receta no tiene los pasos apuntados.</p>'}
+      : x.pasos.length ? `<ol class="pasos">${pasosConFotos(x)}</ol>` : u ? deInsta(u) ? `<p class="datos">Esta receta no tiene los pasos apuntados. Puedes escribirlos con los tres puntos → «Cambiar la receta».</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la publicación</a>` : `<p class="datos">Los pasos están en la receta original.</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver los pasos</a>` : '<p class="datos">Esta receta no tiene los pasos apuntados.</p>'}
     ${x.nota ? `<div class="nota">${esc(x.nota).replace(/\n/g, '<br>')}</div>` : ''}`;
+  ponCarrete();
 }
 function ponPestana(v) { pestana = v; pinta(); document.querySelector('#receta .tres [aria-pressed=true]').focus({ preventScroll: true }); }
 function masRaciones(d) { const x = receta(); raciones[x.id] = Math.max(1, (raciones[x.id] || x.r) + d); pinta(); (document.querySelectorAll('.racion button')[d > 0 ? 1 : 0]).focus({ preventScroll: true }); }
@@ -1199,10 +1244,10 @@ function borraCol() { // las recetas se quedan en «Todas»
 
 // Recetas de la nube del usuario: solo se añaden las que no están; ni pisa cambios ni devuelve las borradas
 // La foto puede venir dentro de la receta (img: webp en base64) cuando su web no deja enlazarla
-function fotoNube(x) {
-  if (FOTOS[x.id]) return true;
+function fotoNube(x, k = x.id) {
+  if (FOTOS[k]) return true;
   if (typeof x.img !== 'string' || x.img.length > 6e5 || !/^UklGR[\w+/]+=*$/.test(x.img) || x.img.length % 4) return false;
-  FOTOS[x.id] = new Blob([Uint8Array.from(atob(x.img), c => c.charCodeAt(0))], { type: 'image/webp' }); return true;
+  FOTOS[k] = new Blob([Uint8Array.from(atob(x.img), c => c.charCodeAt(0))], { type: 'image/webp' }); return true;
 }
 function importaRecetas(d) {
   if (d?.app !== 'amablecooking' || d.tipo !== 'recetas' || !Array.isArray(d.rec)) throw 0;
@@ -1213,26 +1258,33 @@ function importaRecetas(d) {
     let y = datos.cols.find(y => y.id === c.id || clave(y.n) === clave(c.n)); if (!y && nuevas.some(x => arr(x.cols).includes(c.id))) datos.cols.push(y = { id: c.id, n: c.n }); if (y) pasa[c.id] = y.id;
   });
   datos.recetas.push(...nuevas.map(x => ({ id: x.id, n: x.n, cols: [...new Set(arr(x.cols).map(c => pasa[c]).filter(Boolean))], r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota), fuente: txt(x.fuente), url: enlace(txt(x.url)), foto: fotoNube(x) ? 'propia' : enlace(txt(x.foto)) })));
-  // Una receta que llegó incompleta se completa solo si nadie la ha tocado aquí (antes = cómo llegó)
+  // Una receta que llegó incompleta se completa solo si nadie la ha tocado aquí (antes = cómo llegó, o una lista si ha ido cambiando)
   const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b); let mejoras = 0;
   d.rec.forEach(x => {
     const y = x?.antes && datos.recetas.find(y => y.id === x.id);
-    if (!y || !igual([y.ing, y.pasos, y.nota], [x.antes.ing, x.antes.pasos, x.antes.nota])) return;
+    if (!y || ![].concat(x.antes).some(a => igual([y.ing, y.pasos, y.nota], [a?.ing, a?.pasos, a?.nota]))) return;
     Object.assign(y, { r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota) }); delete raciones[y.id]; mejoras++;
   });
-  if (nuevas.length || mejoras || !datos.recNube) { datos.recNube = 1; guarda(); pinta(); }
-  if (nuevas.some(fotoNube)) almacen('readwrite', s => s.put(FOTOS, 'fotos')).catch(() => avisa('No se ha podido guardar la foto.'));
-  return [nuevas.length, mejoras];
+  // Más fotos (mas: [{ img, paso }]): se añaden también a las que ya estaban, sin tocar nada más
+  let conFotos = 0;
+  d.rec.forEach(x => {
+    const y = Array.isArray(x?.mas) && idok(x.id) && datos.recetas.find(y => y.id === x.id); if (!y) return;
+    const f = x.mas.slice(0, 20).map((m, i) => ({ k: `${x.id}~${i + 1}`, p: txt(m?.paso), ok: m && fotoNube(m, `${x.id}~${i + 1}`) })).filter(m => m.ok).map(({ k, p }) => ({ k, p }));
+    if (f.length && !igual(f, y.fotos)) { y.fotos = f; conFotos++; }
+  });
+  if (nuevas.length || mejoras || conFotos || !datos.recNube) { datos.recNube = 1; guarda(); pinta(); }
+  if (conFotos || nuevas.some(x => fotoNube(x))) almacen('readwrite', s => s.put(FOTOS, 'fotos')).catch(() => avisa('No se ha podido guardar la foto.'));
+  return [nuevas.length, mejoras, conFotos];
 }
 async function traeRecetas(k, pedido) {
   try {
     let v = ''; // sello del paquete: si es el de la última vez, no se vuelve a bajar entero
-    if (!pedido) { const s = await fetch(NUBE + 'sello', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }).catch(() => {}); if (s?.ok) v = 'm-' + (await s.text()).slice(0, 80); /* m-: hasta la v1.13 no se completaban recetas, y su sello no cuenta */ if (v && v === datos.selloNube) return; }
+    if (!pedido) { const s = await fetch(NUBE + 'sello', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }).catch(() => {}); if (s?.ok) v = VERSION + ' ' + (await s.text()).slice(0, 80); /* con la versión: una app nueva las repasa una vez */ if (v && v === datos.selloNube) return; }
     const q = await fetch(NUBE + 'recetas', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' });
     if (q.status === 401) { if (claveImg() === k) claveImg(''); return avisa('Ese enlace privado ya no vale.'); }
     if (q.status === 404 && !pedido) return; if (!q.ok) throw 0;
-    const [n, m] = importaRecetas(await q.json()); if (v) { datos.selloNube = v; guarda(); }
-    if (n || m || pedido) avisa(n || m ? [n && plural(n, 'receta añadida', 'recetas añadidas'), m && plural(m, 'receta completada', 'recetas completadas')].filter(Boolean).join(' y ') + '.' : 'Ya tienes todas las recetas de tu nube.');
+    const [n, m, f] = importaRecetas(await q.json()); if (v) { datos.selloNube = v; guarda(); }
+    if (n || m || f || pedido) avisa(n || m || f ? [n && plural(n, 'receta añadida', 'recetas añadidas'), m && plural(m, 'receta completada', 'recetas completadas'), f && 'más fotos en ' + plural(f, 'receta', 'recetas')].filter(Boolean).join(', ') + '.' : 'Ya tienes todas las recetas de tu nube.');
   } catch (e) { if (pedido || !datos.recNube) avisa('No se han podido traer tus recetas. Se intentará otra vez al abrir la app con internet.'); }
 }
 
