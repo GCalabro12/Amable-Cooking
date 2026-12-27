@@ -320,7 +320,7 @@ a.op{color:inherit;text-decoration:none}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.12'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.13'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -1032,6 +1032,7 @@ const RNUM = new RegExp(`^(${N1})(?:(\\s?[-–]\\s?|\\s+[ao]\\s+)(${N1}))?(?![\\
 const valor = s => { let v = 0; s = s.replace(',', '.').replace(/[½¼¾⅓⅔]/, x => { v += FRAC[x]; return ''; }).trim(); s.split(/\s+/).forEach(p => { const [a, b] = p.split('/'); v += b ? a / b : +a || 0; }); return v; };
 const cifra = v => { const e = Math.floor(v + .02), f = Object.entries(FRAC).find(([, x]) => Math.abs(v - e - x) < .02); return v < 10 && f ? (e || '') + f[0] : (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)).toLocaleString('es-ES'); };
 const escala = (t, f) => f === 1 ? t : t.replace(RNUM, (_, a, s, b) => cifra(valor(a) * f) + (b ? s + cifra(valor(b) * f) : ''));
+const deInsta = u => /^https:\/\/www\.instagram\.com\//.test(u || '');
 const factor = x => x.r && raciones[x.id] ? raciones[x.id] / x.r : 1;
 const lineas = (a, f = 1) => a.map(t => /:$/.test(t) ? `<li class="grupo">${esc(t.slice(0, -1))}</li>` : `<li>${esc(escala(t, f))}</li>`).join('');
 function pintaReceta(x) {
@@ -1044,7 +1045,7 @@ function pintaReceta(x) {
     <div class="tres">${[['ing', 'Ingredientes'], ['pas', 'Preparación']].map(([v, n]) => `<button type="button" aria-pressed="${v === pestana}" onclick="ponPestana('${v}')">${n}</button>`).join('')}</div>
     ${ing ? `${r ? `<div class="racion"><button type="button" class="redondo" onclick="masRaciones(-1)" ${r > 1 ? '' : 'disabled'} aria-label="Menos raciones">${mini(M.menos)}</button><b aria-live="polite">${plural(r, 'ración', 'raciones')}</b><button type="button" class="redondo" onclick="masRaciones(1)" aria-label="Más raciones">${mini(M.mas)}</button></div>` : ''}
       ${x.ing.length ? `<ul class="ings">${lineas(x.ing, factor(x))}</ul><button type="button" class="b1" onclick="hojaCompra()">Añadir a la lista de la compra</button>` : '<p class="datos">Esta receta no tiene ingredientes apuntados.</p>'}`
-      : x.pasos.length ? `<ol class="pasos">${lineas(x.pasos)}</ol>` : u ? `<p class="datos">Los pasos están en la receta original.</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver los pasos</a>` : '<p class="datos">Esta receta no tiene los pasos apuntados.</p>'}
+      : x.pasos.length ? `<ol class="pasos">${lineas(x.pasos)}</ol>` : u ? deInsta(u) ? `<p class="datos">Esta receta no tiene los pasos apuntados. Puedes escribirlos con los tres puntos → «Cambiar la receta».</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la publicación</a>` : `<p class="datos">Los pasos están en la receta original.</p><a class="b1" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver los pasos</a>` : '<p class="datos">Esta receta no tiene los pasos apuntados.</p>'}
     ${x.nota ? `<div class="nota">${esc(x.nota).replace(/\n/g, '<br>')}</div>` : ''}`;
 }
 function ponPestana(v) { pestana = v; pinta(); document.querySelector('#receta .tres [aria-pressed=true]').focus({ preventScroll: true }); }
@@ -1145,7 +1146,7 @@ function textoReceta(x) {
   const d = [r && plural(r, 'ración', 'raciones'), x.prep && 'Preparar: ' + minutos(x.prep), x.coc && 'Cocinar: ' + minutos(x.coc)].filter(Boolean).join(' · '); if (d) t.push(d);
   if (x.ing.length) t.push('', '*Ingredientes*', ...x.ing.map(i => /:$/.test(i) ? '\n' + i : '- ' + escala(i, f)));
   if (x.pasos.length) t.push('', '*Preparación*', ...x.pasos.map(i => /:$/.test(i) ? '\n' + i : `${++n}. ${i}`));
-  if (u) t.push('', (x.pasos.length ? 'Receta original: ' : 'Los pasos están aquí: ') + u);
+  if (u) t.push('', (deInsta(u) ? 'En Instagram: ' : x.pasos.length ? 'Receta original: ' : 'Los pasos están aquí: ') + u);
   t.push('', firma());
   return t.join('\n');
 }
@@ -1197,6 +1198,12 @@ function borraCol() { // las recetas se quedan en «Todas»
 }
 
 // Recetas de la nube del usuario: solo se añaden las que no están; ni pisa cambios ni devuelve las borradas
+// La foto puede venir dentro de la receta (img: webp en base64) cuando su web no deja enlazarla
+function fotoNube(x) {
+  if (FOTOS[x.id]) return true;
+  if (typeof x.img !== 'string' || x.img.length > 6e5 || !/^UklGR[\w+/]+=*$/.test(x.img) || x.img.length % 4) return false;
+  FOTOS[x.id] = new Blob([Uint8Array.from(atob(x.img), c => c.charCodeAt(0))], { type: 'image/webp' }); return true;
+}
 function importaRecetas(d) {
   if (d?.app !== 'amablecooking' || d.tipo !== 'recetas' || !Array.isArray(d.rec)) throw 0;
   const txt = v => typeof v === 'string' ? v : '', num = v => v > 0 && v < 1e5 ? Math.round(v) : 0, arr = v => Array.isArray(v) ? v.filter(t => typeof t === 'string' && t.trim()) : [], idok = v => /^[\w-]{1,80}$/.test(v);
@@ -1205,15 +1212,19 @@ function importaRecetas(d) {
   if (nuevas.length) (d.cols || []).filter(c => idok(c?.id) && txt(c.n)).forEach(c => { // un recetario con el mismo nombre se aprovecha
     let y = datos.cols.find(y => y.id === c.id || clave(y.n) === clave(c.n)); if (!y && nuevas.some(x => arr(x.cols).includes(c.id))) datos.cols.push(y = { id: c.id, n: c.n }); if (y) pasa[c.id] = y.id;
   });
-  datos.recetas.push(...nuevas.map(x => ({ id: x.id, n: x.n, cols: [...new Set(arr(x.cols).map(c => pasa[c]).filter(Boolean))], r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota), fuente: txt(x.fuente), url: enlace(txt(x.url)), foto: enlace(txt(x.foto)) })));
-  datos.recNube = 1; guarda(); pinta(); return nuevas.length;
+  datos.recetas.push(...nuevas.map(x => ({ id: x.id, n: x.n, cols: [...new Set(arr(x.cols).map(c => pasa[c]).filter(Boolean))], r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota), fuente: txt(x.fuente), url: enlace(txt(x.url)), foto: fotoNube(x) ? 'propia' : enlace(txt(x.foto)) })));
+  if (nuevas.length || !datos.recNube) { datos.recNube = 1; guarda(); pinta(); }
+  if (nuevas.some(fotoNube)) almacen('readwrite', s => s.put(FOTOS, 'fotos')).catch(() => avisa('No se ha podido guardar la foto.'));
+  return nuevas.length;
 }
 async function traeRecetas(k, pedido) {
   try {
+    let v = ''; // sello del paquete: si es el de la última vez, no se vuelve a bajar entero
+    if (!pedido) { const s = await fetch(NUBE + 'sello', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }).catch(() => {}); if (s?.ok) v = (await s.text()).slice(0, 80); if (v && v === datos.selloNube) return; }
     const q = await fetch(NUBE + 'recetas', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' });
     if (q.status === 401) { if (claveImg() === k) claveImg(''); return avisa('Ese enlace privado ya no vale.'); }
     if (q.status === 404 && !pedido) return; if (!q.ok) throw 0;
-    const n = importaRecetas(await q.json());
+    const n = importaRecetas(await q.json()); if (v) { datos.selloNube = v; guarda(); }
     if (n || pedido) avisa(n ? plural(n, 'receta añadida', 'recetas añadidas') + '.' : 'Ya tienes todas las recetas de tu nube.');
   } catch (e) { if (pedido || !datos.recNube) avisa('No se han podido traer tus recetas. Se intentará otra vez al abrir la app con internet.'); }
 }
@@ -1300,7 +1311,7 @@ Promise.all(['imagenes', 'fotos'].map(c => almacen('readonly', s => s.get(c)).ca
   if (f) { FOTOS = f; pinta(); } if (img) ponImagenes(img);
   const k = claveImg(); if (!k) return;
   if (porEnlace) return traeTodo(k);
-  if (!datos.recNube) await traeRecetas(k);
+  await traeRecetas(k); // en cada apertura: así llegan solas las recetas nuevas
   if (!img && !datos.sinImg && claveImg()) traeImagenes(k);
 });
 </script>
