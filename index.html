@@ -98,6 +98,25 @@ html.oscuro .pi-seal::before{background-color:#fff}
 .ficha small{font-size:13px;line-height:16px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ficha .lapiz{position:absolute;right:0;top:0;width:36px;height:36px;display:grid;place-items:center;border-radius:12px}
 .ficha .lapiz svg{width:16px;height:16px}
+.ficha .asa{position:absolute;left:0;top:0;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ficha .asa svg{width:16px;height:16px;stroke-width:3.4;opacity:.85}
+.tope{display:flex;align-items:center;gap:10px;margin-top:12px}.tope .cuenta{flex:1;margin:0}
+.ordenar{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 14px;border-radius:99px;border:1px solid var(--raya);background:var(--carta);font-size:15px;font-weight:650;margin-left:auto;flex:none}
+.ordenar svg{width:16px;height:16px;color:var(--icono)}
+/* Vista en filas */
+.filas .rejilla{grid-template-columns:1fr;gap:6px}
+.filas .ficha .toca{min-height:54px;flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:6px 46px 6px 40px}
+.filas .ficha b{font-size:16px;line-height:20px}
+.filas .dib{width:44px;height:36px;flex:none}.filas .ficha .toca svg.linea,.filas .ficha .letra{width:44px;height:34px;flex:none;font-size:26px;line-height:34px;text-align:center}
+.filas .ficha .asa,.filas .ficha .lapiz{top:50%;margin-top:-22px;height:44px;width:40px}
+/* Arrastrar un producto a otra área */
+.areas{position:fixed;inset:0;z-index:70;background:rgba(30,25,20,.72);display:flex;flex-direction:column;justify-content:center;padding:14px;gap:10px;color:#fff;touch-action:none}
+.areas p{margin:0;text-align:center;font-weight:650}
+.areas div{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:minmax(56px,11vh)}
+.areas span{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:var(--carta);color:var(--tinta);font-size:14px;line-height:18px;font-weight:650;border:3px solid transparent}
+.areas span svg{width:26px;height:26px;flex:none;color:var(--icono)}
+.areas span.aqui{opacity:.6}.areas span.sobre{background:var(--tomate);color:#fff;border-color:#fff}.areas span.sobre svg{color:#fff}
+.fantasma{position:fixed;z-index:71;pointer-events:none;background:var(--tomate);color:#fff;border-radius:14px;padding:8px 14px;font-weight:650;font-size:14px;transform:translate(-50%,-150%);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .vacia{text-align:center;padding:26px 10px 10px;color:var(--suave)}
 .vacia svg{width:64px;height:64px;margin:0 auto 8px;color:var(--icono);stroke-width:1.6}
 .vacia b{display:block;font:600 20px/28px var(--serif);color:var(--tinta)}
@@ -146,7 +165,8 @@ h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}
 @media(min-width:600px){.portada{border-radius:22px;margin-top:14px}}
 .portada svg{width:80px;height:80px}
 .nombre{font:600 26px/33px var(--serif);margin:16px 0 4px;overflow-wrap:anywhere}
-.recetario{display:flex;align-items:center;gap:10px;max-width:100%;min-height:44px;margin:6px 0;padding:6px 14px;border:1px solid var(--raya);border-radius:14px;background:var(--carta);text-align:left;font-size:15px}
+.lineaRec{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.lineaRec .recetario{margin:0}
+.recetario{display:flex;align-items:center;gap:10px;max-width:100%;min-height:44px;margin:6px 0;padding:6px 12px;border:1px solid var(--raya);border-radius:14px;background:var(--carta);text-align:left;font-size:15px}
 .recetario span{min-width:0;overflow-wrap:anywhere}
 .recetario svg{width:16px;height:16px;flex:none;color:var(--icono)}
 .origen{color:var(--marca);font-weight:600;font-size:15px;display:inline-block;padding:6px 0}
@@ -184,6 +204,7 @@ h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}
 .b1{background:var(--tomate);color:#fff;margin-top:20px}
 a.b1{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .b2{border:1px solid var(--raya);background:var(--carta)}
+a.op{color:inherit;text-decoration:none}
 .op{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left;font-weight:600;border-radius:12px;padding:6px 8px}
 .op:hover{background:var(--carta)}
 .op svg{width:22px;height:22px;color:var(--icono);flex:none}
@@ -191,10 +212,12 @@ a.b1{display:flex;align-items:center;justify-content:center;text-decoration:none
 .hoja summary{font-weight:650;cursor:pointer}
 .hoja details p{margin:10px 0 0;color:var(--suave)}
 .pie{margin-top:20px;padding-top:12px;border-top:1px solid var(--raya);font-size:14px;color:var(--suave)}
-.fila{display:flex;align-items:center;gap:10px;padding:5px 0}
-.fila svg.ic{width:26px;height:26px;color:var(--icono);flex:none}
-.fila span{flex:1}
-.fila button:disabled{opacity:.3}
+.ord{display:flex;align-items:center;gap:8px;min-height:50px;background:var(--fondo);border-bottom:1px solid var(--raya)}
+.ord span{flex:1;font-weight:600}.ord.oculta span{opacity:.5;text-decoration:line-through}
+.ord button{width:46px;height:46px;display:grid;place-items:center;color:var(--icono);flex:none;border-radius:12px}
+.ord button svg{width:22px;height:22px}
+.ord .raya{touch-action:none;cursor:grab}.ord.va{background:var(--carta);box-shadow:0 4px 14px var(--sombra);position:relative;z-index:1}
+.pega{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--fondo);padding:2px 0 14px}.pega .b1{margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 28px);background:#2B2622;color:#fff;border:1px solid #57504A;border-radius:14px;padding:11px 16px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .toast button{color:#F4C978;font-weight:700;min-height:32px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -297,7 +320,7 @@ a.b1{display:flex;align-items:center;justify-content:center;text-decoration:none
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.09'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.10'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -548,6 +571,7 @@ function conDibujo(k) {
 const dibujo = (k, i, n) => (k = conDibujo(k)) ? `<span class="dib" style="--d:url(${dibURL(k)})" aria-hidden="true"></span>` : i ? svg(i) : `<span class="letra" aria-hidden="true">${esc([...n][0])}</span>`;
 const mini = d => `<svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const M = {
+  puntos: 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01', rayas: 'M4 8h16M4 12h16M4 16h16', ojo: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', ojoNo: 'M3 3l18 18M10 5.2A9 9 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.700M6 7a17 17 0 0 0-4 5s4 7 10 7a9 9 0 0 0 4-1', correo: 'M3 5h18v14H3zM3 6l9 7 9-7', copia: 'M9 9h11v11H9zM5 15H4V4h11v1', chat: 'M4 20l1.500-4A8 8 0 1 1 9 19z',
   lapiz: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', equis: 'M6 6l12 12M18 6L6 18', mas: 'M12 5v14M5 12h14',
   comparte: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', ordena: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4', basura: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   imagen: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', escoba: 'M5 12l5 5L20 7', movil: 'M7 3h10v18H7zM11 18h2', refresca: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', reloj: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3', menos: 'M5 12h14', sube: 'M12 19V5M6 11l6-6 6 6', baja: 'M12 5v14M6 13l6 6 6-6'
@@ -568,7 +592,7 @@ function pintaInicio() {
   $('tarjetasRec').innerHTML = `<button type="button" class="tarjeta" onclick="ve({ p: 'recetas', c: '' })">${svg('cuenco')}<span><b>Mis recetas</b><small>${n ? plural(n, 'receta', 'recetas') + (datos.cols.length ? ': ' + esc(datos.cols.map(x => x.n).join(', ')) : '') : 'Guarda aquí las que te gustan'}</small></span></button>`;
 }
 function tarjeta(x, pend, origen) {
-  return `<div class="ficha ${pend ? 'pend' : ''}"><button type="button" class="toca" data-k="${esc(x.k)}" data-o="${origen}" aria-label="${esc(x.n + (x.d ? ', ' + x.d : '') + (pend ? '. Marcar como comprado' : '. Añadir a la lista'))}">${dibujo(x.k, x.i, x.n)}<b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>${pend ? `<button type="button" class="lapiz" data-edita="${esc(x.k)}" aria-label="Editar ${esc(x.n)}">${mini(M.lapiz)}</button>` : ''}</div>`;
+  return `<div class="ficha ${pend ? 'pend' : ''}"><button type="button" class="toca" data-k="${esc(x.k)}" data-o="${origen}" aria-label="${esc(x.n + (x.d ? ', ' + x.d : '') + (pend ? '. Marcar como comprado' : '. Añadir a la lista'))}">${dibujo(x.k, x.i, x.n)}<b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>${pend || origen === 'r' ? `<button type="button" class="asa" data-mueve="${esc(x.k)}" aria-label="Cambiar ${esc(x.n)} de área">${mini(M.puntos)}</button>` : ''}${pend ? `<button type="button" class="lapiz" data-edita="${esc(x.k)}" aria-label="Editar ${esc(x.n)}">${mini(M.lapiz)}</button>` : ''}</div>`;
 }
 function pliegue(id, icono, nombre, dentro) {
   const ab = abiertas.has(id);
@@ -579,8 +603,9 @@ function pintaLista(l) {
   $('titulo').textContent = l.nombre;
   const f = faltan(l), rec = l.items.filter(x => !x.p).sort((x, y) => y.t - x.t).slice(0, 30), ord = orden(l);
   const pend = new Map(f.map(x => [x.k, x]));
-  let h = f.length ? `<p class="cuenta">${f.length === 1 ? 'Falta 1 producto' : `Faltan ${f.length} productos`}. Toca lo que ya tengas.</p>`
-    : `<div class="vacia">${svg('bolsa')}<b>${rec.length ? 'Todo comprado' : 'Lista vacía'}</b>Escribe abajo lo que falta o elígelo por secciones.</div>`;
+  $('cuerpo').classList.toggle('filas', l.vista === 'filas');
+  let h = `<div class="tope"><p class="cuenta">${f.length ? `${f.length === 1 ? 'Falta 1 producto' : `Faltan ${f.length} productos`}. Toca lo que ya tengas.` : ''}</p><button type="button" class="ordenar" onclick="hojaOrden()">${mini(M.ordena)}Ordenar lista</button></div>`;
+  if (!f.length) h += `<div class="vacia">${svg('bolsa')}<b>${rec.length ? 'Todo comprado' : 'Lista vacía'}</b>Escribe abajo lo que falta o elígelo por secciones.</div>`;
   ord.forEach(s => {
     const g = f.filter(x => x.s === s).sort((x, y) => x.n.localeCompare(y.n, 'es'));
     if (g.length) h += `<h2 class="sec">${SEC[s].nombre}</h2><div class="rejilla">${g.map(x => tarjeta(x, true, 'l')).join('')}</div>`;
@@ -590,7 +615,7 @@ function pintaLista(l) {
   // Cada producto sale en la sección donde esta lista lo tiene, aunque se haya cambiado de sitio
   const sitio = new Map(l.items.map(x => [x.k, x])), lugar = x => ord.includes(sitio.get(x.k)?.s) ? sitio.get(x.k).s : x.s;
   const catalogo = [...cat(l).values(), ...Object.entries(propios(l)).filter(([k]) => !cat(l).has(k)).map(([k, x]) => ({ k, ...x }))];
-  ord.forEach(s => {
+  ord.filter(s => !l.ocultas?.includes(s)).forEach(s => {
     const todo = catalogo.filter(x => lugar(x) === s).sort((x, y) => x.n.localeCompare(y.n, 'es'));
     if (todo.length) h += pliegue(s, SEC[s].icono, SEC[s].nombre, () => todo.map(x => tarjeta({ ...x, d: pend.get(x.k)?.d }, pend.has(x.k), 'c')).join(''));
   });
@@ -659,10 +684,43 @@ $('sug').addEventListener('click', e => {
   anade((antes ? antes + ',' : '') + (b.dataset.d ? b.dataset.d + ' ' : '') + b.dataset.n); c.focus();
 });
 
+// Cambiar de área: tocar los seis puntos abre la lista de áreas; arrastrarlos, un tablero donde soltar
+let fueArrastre = false;
+function aArea(k, s) {
+  const l = lista(), x = l?.items.find(y => y.k === k); if (!x || !SEC[s] || x.s === s) return;
+  cambia(() => { x.s = s; if (!cat(l).has(k) && propios(l)[k]) propios(l)[k].s = s; }, `${x.n}: ahora en ${SEC[s].nombre}.`);
+}
+function hojaArea(k) {
+  const l = lista(), x = l.items.find(y => y.k === k); if (!x) return;
+  abreHoja(x.n, `<p style="margin:0 0 6px;color:var(--suave)">¿A qué área lo pasas?</p>${orden(l).map(s => `<button type="button" class="op" data-s="${s}" ${s === x.s ? 'aria-current="true"' : ''}>${svg(SEC[s].icono)}<span>${SEC[s].nombre}${s === x.s ? ' <b>(está aquí)</b>' : ''}</span></button>`).join('')}`);
+  $('hojas').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => cierraHoja(() => aArea(k, b.dataset.s)); });
+}
+$('cuerpo').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-mueve]'); fueArrastre = false; if (!b || e.button) return;
+  const l = lista(), k = b.dataset.mueve, x = l.items.find(y => y.k === k), id = e.pointerId, x0 = e.clientX, y0 = e.clientY; let tab = null, fan, sobre = null;
+  const mueve = e => {
+    if (e.pointerId !== id) return; const lejos = Math.hypot(e.clientX - x0, e.clientY - y0);
+    if (!tab) {
+      if (lejos < 10) return; fueArrastre = true;
+      tab = document.createElement('div'); tab.className = 'areas'; tab.innerHTML = `<p>Suéltalo en su área</p><div>${orden(l).map(s => `<span data-s="${s}" class="${s === x.s ? 'aqui' : ''}">${svg(SEC[s].icono)}${SEC[s].nombre}</span>`).join('')}</div>`;
+      fan = document.createElement('div'); fan.className = 'fantasma'; fan.textContent = x.n; document.body.append(tab, fan);
+    }
+    const m = fan.offsetWidth / 2 + 6; fan.style.left = Math.max(m, Math.min(innerWidth - m, e.clientX)) + 'px'; fan.style.top = Math.max(70, e.clientY) + 'px';
+    sobre?.classList.remove('sobre'); sobre = lejos < 24 ? null : document.elementFromPoint(e.clientX, e.clientY)?.closest('.areas [data-s]') || null; sobre?.classList.add('sobre');
+  };
+  const fin = e => {
+    if (e.pointerId !== id) return; ['pointermove', 'pointerup', 'pointercancel'].forEach(t => removeEventListener(t, t === 'pointermove' ? mueve : fin));
+    if (!tab) return; tab.remove(); fan.remove(); setTimeout(() => { fueArrastre = false; }, 60); // el toque que sigue al soltar no abre la hoja
+    if (e.type === 'pointerup' && sobre) aArea(k, sobre.dataset.s);
+  };
+  addEventListener('pointermove', mueve); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+});
+
 let largo = 0, fueLargo = false;
 $('cuerpo').addEventListener('click', e => {
   if (fueLargo) { fueLargo = false; return; }
-  const l = lista(), ed = e.target.closest('[data-edita]'), pl = e.target.closest('[data-pliega]'), b = e.target.closest('.toca');
+  const l = lista(), as = e.target.closest('[data-mueve]'), ed = e.target.closest('[data-edita]'), pl = e.target.closest('[data-pliega]'), b = e.target.closest('.toca');
+  if (as) return fueArrastre ? (fueArrastre = false) : hojaArea(as.dataset.mueve);
   if (ed) return hojaProducto(ed.dataset.edita);
   if (pl) { const id = pl.dataset.pliega; abiertas.has(id) ? abiertas.delete(id) : abiertas.add(id); pinta(); return document.querySelector(`[data-pliega="${id}"]`)?.focus({ preventScroll: true }); }
   if (!b) return;
@@ -783,7 +841,7 @@ function hojaNombre(l) {
 }
 function hojaOpciones() {
   const l = lista(), op = (i, t, f) => `<button type="button" class="op" onclick="cierraHoja(${f})">${mini(M[i])}${t}</button>`;
-  abreHoja(l.nombre, op('comparte', 'Enviar la lista', 'envia') + op('ordena', 'Ordenar las secciones', 'hojaOrden') + op('lapiz', 'Cambiar el nombre', '()=>hojaNombre(lista())') + (faltan(l).length ? op('escoba', 'Marcar todo como comprado', 'todoComprado') : '') + op('basura', 'Borrar la lista', 'borraLista'));
+  abreHoja(l.nombre, op('comparte', 'Enviar la lista', 'envia') + op('ordena', 'Ordenar lista', 'hojaOrden') + op('lapiz', 'Cambiar el nombre', '()=>hojaNombre(lista())') + (faltan(l).length ? op('escoba', 'Marcar todo como comprado', 'todoComprado') : '') + op('basura', 'Borrar la lista', 'borraLista'));
 }
 function todoComprado() { const l = lista(); cambia(() => faltan(l).forEach(x => quitaPend(l, x.k)), 'Todo comprado.'); }
 function borraLista() { // se borra al momento, con «Deshacer»
@@ -796,17 +854,37 @@ async function envia() {
   if (navigator.share) { try { return await navigator.share({ title: l.nombre, text: t }); } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); avisa('Lista copiada. Pégala donde quieras.'); } catch (e) { avisa('No se ha podido copiar la lista.'); }
 }
+// Ordenar lista: se arrastran las áreas, el ojo las esconde y se elige la vista. No cambia nada hasta Guardar
+let bor = null; // { o:[áreas], no:[escondidas], v:vista }
 function hojaOrden() {
-  abreHoja('Ordenar las secciones', '<p style="margin:0 0 8px;color:var(--suave)">Ponlas en el orden en que recorres la tienda. Cada lista tiene el suyo.</p><div id="oo"></div><button type="button" class="b1" onclick="cierraHoja()">Listo</button>');
-  pintaOrden();
+  const l = lista(); bor = { o: orden(l), no: [...(l.ocultas || [])], v: l.vista || '' };
+  abreHoja('Ordenar lista', `<p style="margin:0 0 10px;color:var(--suave)">Arrastra las rayitas para poner las áreas como las recorres en la tienda. Con el ojo escondes un área de «Añadir por secciones»; lo que falte por comprar se ve siempre.</p>
+    <div class="rotulo">Vista de la lista</div><div class="tres" id="ov">${[['', 'Tarjetas'], ['filas', 'Filas']].map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${v === bor.v}">${n}</button>`).join('')}</div>
+    <div id="oo" style="margin-top:12px">${bor.o.map(s => { const no = bor.no.includes(s); return `<div class="ord ${no ? 'oculta' : ''}" data-s="${s}"><span>${SEC[s].nombre}</span><button type="button" class="ojo" aria-pressed="${!no}" aria-label="Mostrar ${SEC[s].nombre}">${mini(no ? M.ojoNo : M.ojo)}</button><button type="button" class="raya" aria-label="Mover ${SEC[s].nombre}. Usa las flechas arriba y abajo">${mini(M.rayas)}</button></div>`; }).join('')}</div>
+    <div class="pega"><button type="button" class="b1" id="og">Guardar</button></div>`);
+  $('ov').onclick = e => { const b = e.target.closest('button'); if (b) { bor.v = b.dataset.v; $('ov').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); } };
+  $('oo').onclick = e => {
+    const b = e.target.closest('.ojo'); if (!b) return; const f = b.parentNode, s = f.dataset.s, no = !bor.no.includes(s);
+    bor.no = no ? [...bor.no, s] : bor.no.filter(x => x !== s); f.classList.toggle('oculta', no); b.setAttribute('aria-pressed', !no); b.innerHTML = mini(no ? M.ojoNo : M.ojo);
+  };
+  $('oo').onkeydown = e => {
+    const b = e.target.closest('.raya'), d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!b || !d) return; e.preventDefault();
+    const f = b.parentNode, v = d < 0 ? f.previousElementSibling : f.nextElementSibling; if (v) d < 0 ? f.after(v) : f.before(v);
+  };
+  $('oo').onpointerdown = arrastraArea;
+  $('og').onclick = () => { const o = [...$('oo').children].map(f => f.dataset.s), { no, v } = bor; cierraHoja(() => cambia(() => { const l = lista(); l.orden = o; l.ocultas = no; l.vista = v; }, 'Lista ordenada.')); };
 }
-function pintaOrden() {
-  const o = orden(lista());
-  $('oo').innerHTML = o.map((s, i) => `<div class="fila">${svg(SEC[s].icono, 'ic')}<span>${SEC[s].nombre}</span><button type="button" class="redondo" id="s-${s}" onclick="mueve(${i},-1)" ${i ? '' : 'disabled'} aria-label="Subir ${SEC[s].nombre}">${mini(M.sube)}</button><button type="button" class="redondo" id="b-${s}" onclick="mueve(${i},1)" ${i < o.length - 1 ? '' : 'disabled'} aria-label="Bajar ${SEC[s].nombre}">${mini(M.baja)}</button></div>`).join('');
-}
-function mueve(i, d) {
-  const l = lista(), o = orden(l), s = o[i]; [o[i], o[i + d]] = [o[i + d], o[i]]; l.orden = o; guarda(); pinta(); pintaOrden();
-  const b = $((d < 0 ? 's-' : 'b-') + s); (b.disabled ? $((d < 0 ? 'b-' : 's-') + s) : b).focus();
+function arrastraArea(e) {
+  const b = e.target.closest('.raya'); if (!b || e.button) return; e.preventDefault(); b.focus({ preventScroll: true });
+  const f = b.parentNode, caja = f.closest('.hoja'), id = e.pointerId; let y = e.clientY, sigue = true; f.classList.add('va');
+  const coloca = () => { // se mueven las vecinas, no la fila que se arrastra
+    let v; while ((v = f.previousElementSibling) && y < v.getBoundingClientRect().top + v.offsetHeight / 2) f.after(v);
+    while ((v = f.nextElementSibling) && y > v.getBoundingClientRect().top + v.offsetHeight / 2) f.before(v);
+  };
+  const rueda = () => { if (!sigue) return; const r = caja.getBoundingClientRect(); if (y < r.top + 60) caja.scrollTop -= 7; else if (y > r.bottom - 110) caja.scrollTop += 7; coloca(); requestAnimationFrame(rueda); };
+  const mueve = e => { if (e.pointerId === id) y = e.clientY; };
+  const fin = e => { if (e.pointerId !== id) return; if (e.type === 'pointerup') { y = e.clientY; coloca(); } sigue = false; f.classList.remove('va'); removeEventListener('pointermove', mueve); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); };
+  addEventListener('pointermove', mueve); addEventListener('pointerup', fin); addEventListener('pointercancel', fin); requestAnimationFrame(rueda);
 }
 
 // ============================================================================
@@ -952,7 +1030,7 @@ function pintaReceta(x) {
   const ing = pestana === 'ing', r = raciones[x.id] || x.r, u = enlace(x.url);
   $('tituloRec').textContent = datos.cols.find(c => c.id === pantalla.c)?.n || 'Receta';
   $('cuerpoRec').innerHTML = `${foto(x, 'portada')}<h2 class="nombre">${esc(x.n)}</h2>${u ? `<a class="origen" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la original${x.fuente ? ' en ' + esc(x.fuente) : ''}</a>` : x.fuente ? `<span class="origen">${esc(x.fuente)}</span>` : ''}
-    <button type="button" class="recetario" onclick="hojaRecetarios()" aria-label="${esc(enRecetarios(x) ? 'Recetario: ' + enRecetarios(x) : 'Sin recetario')}. Cambiar"><span>${enRecetarios(x) ? `Recetario: <b>${esc(enRecetarios(x))}</b>` : 'Sin recetario. <b>Elegir uno</b>'}</span>${mini(M.lapiz)}</button>
+    <div class="lineaRec"><button type="button" class="recetario" onclick="hojaRecetarios()" aria-label="${esc(enRecetarios(x) ? 'Recetario: ' + enRecetarios(x) : 'Sin recetario')}. Cambiar"><span>${enRecetarios(x) ? `Recetario: <b>${esc(enRecetarios(x))}</b>` : 'Sin recetario. <b>Elegir uno</b>'}</span>${mini(M.lapiz)}</button><button type="button" class="recetario" id="compa" onclick="enviaReceta()">${mini(M.comparte)}<b>Compartir</b></button></div>
     <p class="datos">${[x.prep && 'Preparar: ' + minutos(x.prep), x.coc && 'Cocinar: ' + minutos(x.coc)].filter(Boolean).join(' · ')}</p>
     <div class="tres">${[['ing', 'Ingredientes'], ['pas', 'Preparación']].map(([v, n]) => `<button type="button" aria-pressed="${v === pestana}" onclick="ponPestana('${v}')">${n}</button>`).join('')}</div>
     ${ing ? `${r ? `<div class="racion"><button type="button" class="redondo" onclick="masRaciones(-1)" ${r > 1 ? '' : 'disabled'} aria-label="Menos raciones">${mini(M.menos)}</button><b aria-live="polite">${plural(r, 'ración', 'raciones')}</b><button type="button" class="redondo" onclick="masRaciones(1)" aria-label="Más raciones">${mini(M.mas)}</button></div>` : ''}
@@ -1048,15 +1126,26 @@ function eligeFoto(hecho) {
 }
 const opcion = (i, t, f) => `<button type="button" class="op" onclick="cierraHoja(${f})">${mini(M[i])}${t}</button>`;
 function opcionesReceta() {
-  abreHoja('Receta', opcion('lapiz', 'Cambiar la receta', '()=>editaReceta(receta())') + opcion('ordena', 'Cambiar de recetario', 'hojaRecetarios') + opcion('comparte', 'Enviar los ingredientes', 'enviaReceta') + opcion('basura', 'Borrar la receta', 'borraReceta'));
+  abreHoja('Receta', opcion('lapiz', 'Cambiar la receta', '()=>editaReceta(receta())') + opcion('ordena', 'Cambiar de recetario', 'hojaRecetarios') + opcion('comparte', 'Compartir la receta', 'enviaReceta') + opcion('basura', 'Borrar la receta', 'borraReceta'));
 }
 function borraReceta() {
   const x = receta(); cambia(() => { datos.recetas = datos.recetas.filter(y => y !== x); datos.borradas.push(x.id); }, `«${x.n}» borrada.`); history.back();
 }
+function textoReceta(x) {
+  const r = raciones[x.id] || x.r, u = enlace(x.url), f = factor(x), t = [`*${x.n}*`]; let n = 0;
+  const d = [r && plural(r, 'ración', 'raciones'), x.prep && 'Preparar: ' + minutos(x.prep), x.coc && 'Cocinar: ' + minutos(x.coc)].filter(Boolean).join(' · '); if (d) t.push(d);
+  if (x.ing.length) t.push('', '*Ingredientes*', ...x.ing.map(i => /:$/.test(i) ? '\n' + i : '- ' + escala(i, f)));
+  if (x.pasos.length) t.push('', '*Preparación*', ...x.pasos.map(i => /:$/.test(i) ? '\n' + i : `${++n}. ${i}`));
+  if (u) t.push('', (x.pasos.length ? 'Receta original: ' : 'Los pasos están aquí: ') + u);
+  return t.join('\n');
+}
+// El menú de compartir del móvil (WhatsApp, correo…); donde no lo hay, las mismas opciones a mano
 async function enviaReceta() {
-  const x = receta(), t = [x.n, '', ...x.ing.map(i => /:$/.test(i) ? '\n' + i : '- ' + escala(i, factor(x))), ...(enlace(x.url) ? ['', x.url] : [])].join('\n');
+  const x = receta(), t = textoReceta(x);
   if (navigator.share) { try { return await navigator.share({ title: x.n, text: t }); } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(t); avisa('Receta copiada. Pégala donde quieras.'); } catch (e) { avisa('No se ha podido copiar la receta.'); }
+  const q = encodeURIComponent(t);
+  abreHoja('Compartir la receta', `<a class="op" href="https://wa.me/?text=${q}" target="_blank" rel="noopener noreferrer">${mini(M.chat)}WhatsApp</a><a class="op" href="mailto:?subject=${encodeURIComponent(x.n)}&body=${q}">${mini(M.correo)}Correo</a><button type="button" class="op" id="ct">${mini(M.copia)}Copiar el texto</button>`);
+  $('ct').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; } cierraHoja(() => avisa(ok ? 'Receta copiada. Pégala donde quieras.' : 'No se ha podido copiar la receta.')); };
 }
 function opcionesRecetas() {
   const c = datos.cols.find(x => x.id === pantalla.c);
@@ -1110,7 +1199,7 @@ function abrirMenu() {
       <p>Toca un producto cuando ya lo tengas. Si te equivocas, pulsa Deshacer.</p>
       <p>Lo que sacas de la lista queda arriba, en «Lo que sueles comprar», para volver a pedirlo con un toque.</p>
       <p>Con el lápiz cambias la cantidad, el nombre o la sección. En los habituales, mantén el dedo encima.</p>
-      <p>En los tres puntos de cada lista puedes enviarla, ordenar las secciones o borrarla.</p>
+      <p>Toca los seis puntitos de un producto para pasarlo a otra área, o arrástralos. Con «Ordenar lista» pones las áreas a tu gusto. En los tres puntos puedes enviar la lista o borrarla.</p>
       <p>Tus listas y tus recetas se guardan solo en este dispositivo. Si borras los datos del navegador, se borran.</p></details>
     <div class="rotulo">Tema</div><div class="tres" id="tema">${[['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<button type="button" data-t="${v}" aria-pressed="${v === t}" onclick="ponTema('${v}')">${n}</button>`).join('')}</div>
     <div class="pie">Amable Cooking ${VERSION}<button type="button" class="b2" id="act" onclick="actualizarYa()">Buscar una versión nueva</button><p id="actTxt" aria-live="polite"></p></div>`, true);
