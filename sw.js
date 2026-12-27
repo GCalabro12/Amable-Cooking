@@ -1,6 +1,6 @@
 // Service worker de Amable Cooking: primero la red y, sin conexión o con mala cobertura, la copia guardada.
 // CACHE se sube con cada versión, igual que VERSION y version.txt.
-const CACHE = 'amablecooking-v1.08';
+const CACHE = 'amablecooking-v1.09';
 const RUTA = new URL('./', self.location).pathname;
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const ESPERA = 3000; // en el súper la señal es débil: a los 3 s se usa la copia

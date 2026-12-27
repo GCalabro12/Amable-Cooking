@@ -146,6 +146,9 @@ h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}
 @media(min-width:600px){.portada{border-radius:22px;margin-top:14px}}
 .portada svg{width:80px;height:80px}
 .nombre{font:600 26px/33px var(--serif);margin:16px 0 4px;overflow-wrap:anywhere}
+.recetario{display:flex;align-items:center;gap:10px;max-width:100%;min-height:44px;margin:6px 0;padding:6px 14px;border:1px solid var(--raya);border-radius:14px;background:var(--carta);text-align:left;font-size:15px}
+.recetario span{min-width:0;overflow-wrap:anywhere}
+.recetario svg{width:16px;height:16px;flex:none;color:var(--icono)}
 .origen{color:var(--marca);font-weight:600;font-size:15px;display:inline-block;padding:6px 0}
 .datos{color:var(--suave);margin:2px 0 14px}
 #receta .tres{margin-bottom:14px}#receta .tres button{min-height:48px;font-size:16px}
@@ -294,7 +297,7 @@ a.b1{display:flex;align-items:center;justify-content:center;text-decoration:none
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.08'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.09'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -928,7 +931,7 @@ function pintaRecetas() {
   const rs = q ? todas.filter(x => llano([x.n, ...x.ing].join(' ')).includes(q)) : todas;
   $('tituloRecs').textContent = c ? c.n : 'Recetas';
   let h = '';
-  if (!c && !q && datos.cols.length) h += `<h2 class="gr">Colecciones</h2><div class="colecs">${datos.cols.map(x => { const g = deCol(x.id); return `<button type="button" class="colec" onclick="abreCol('${esc(x.id)}')">${foto(g.find(y => y.foto))}<span><b>${esc(x.n)}</b><small>${plural(g.length, 'receta', 'recetas')}</small></span></button>`; }).join('')}</div>`;
+  if (!c && !q && datos.cols.length) h += `<h2 class="gr">Recetarios</h2><div class="colecs">${datos.cols.map(x => { const g = deCol(x.id); return `<button type="button" class="colec" onclick="abreCol('${esc(x.id)}')">${foto(g.find(y => y.foto))}<span><b>${esc(x.n)}</b><small>${plural(g.length, 'receta', 'recetas')}</small></span></button>`; }).join('')}</div>`;
   if (rs.length) h += `<h2 class="gr" style="margin-bottom:8px">${q ? plural(rs.length, 'receta encontrada', 'recetas encontradas') : c ? plural(rs.length, 'receta', 'recetas') : 'Todas'}</h2><div class="platos">${rs.map(x => { const m = (x.prep || 0) + (x.coc || 0); return `<button type="button" class="plato" data-r="${esc(x.id)}">${foto(x)}<span><b>${esc(x.n)}</b><small>${[m && minutos(m), esc(x.fuente)].filter(Boolean).join(' · ')}</small></span></button>`; }).join('')}</div>`;
   else h += `<div class="vacia">${svg('cuenco')}<b>${q ? 'No hay ninguna así' : 'Aún no hay recetas'}</b>${q ? 'Prueba con otra palabra.' : 'Añade la primera con el botón de abajo.'}</div>`;
   $('cuerpoRecs').innerHTML = h + '<button type="button" class="b2" onclick="editaReceta()">Añadir una receta</button>';
@@ -949,6 +952,7 @@ function pintaReceta(x) {
   const ing = pestana === 'ing', r = raciones[x.id] || x.r, u = enlace(x.url);
   $('tituloRec').textContent = datos.cols.find(c => c.id === pantalla.c)?.n || 'Receta';
   $('cuerpoRec').innerHTML = `${foto(x, 'portada')}<h2 class="nombre">${esc(x.n)}</h2>${u ? `<a class="origen" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la original${x.fuente ? ' en ' + esc(x.fuente) : ''}</a>` : x.fuente ? `<span class="origen">${esc(x.fuente)}</span>` : ''}
+    <button type="button" class="recetario" onclick="hojaRecetarios()" aria-label="${esc(enRecetarios(x) ? 'Recetario: ' + enRecetarios(x) : 'Sin recetario')}. Cambiar"><span>${enRecetarios(x) ? `Recetario: <b>${esc(enRecetarios(x))}</b>` : 'Sin recetario. <b>Elegir uno</b>'}</span>${mini(M.lapiz)}</button>
     <p class="datos">${[x.prep && 'Preparar: ' + minutos(x.prep), x.coc && 'Cocinar: ' + minutos(x.coc)].filter(Boolean).join(' · ')}</p>
     <div class="tres">${[['ing', 'Ingredientes'], ['pas', 'Preparación']].map(([v, n]) => `<button type="button" aria-pressed="${v === pestana}" onclick="ponPestana('${v}')">${n}</button>`).join('')}</div>
     ${ing ? `${r ? `<div class="racion"><button type="button" class="redondo" onclick="masRaciones(-1)" ${r > 1 ? '' : 'disabled'} aria-label="Menos raciones">${mini(M.menos)}</button><b aria-live="polite">${plural(r, 'ración', 'raciones')}</b><button type="button" class="redondo" onclick="masRaciones(1)" aria-label="Más raciones">${mini(M.mas)}</button></div>` : ''}
@@ -989,14 +993,29 @@ function hojaCompra() {
 
 // Crear, cambiar y borrar
 let fotoNueva = null;
+const marcaRecetarios = cols => datos.cols.map(c => `<label class="marca-si"><input type="checkbox" value="${esc(c.id)}" ${cols.includes(c.id) ? 'checked' : ''}><span>${esc(c.n)}</span></label>`).join('') + '<label for="rk">Recetario nuevo</label><input id="rk" maxlength="40" placeholder="Ej.: Sopas" autocomplete="off">';
+function conNuevo(cols, n) { // si ya hay un recetario con ese nombre, se usa ese
+  if (!n) return; let c = datos.cols.find(c => clave(c.n) === clave(n)); if (!c) datos.cols.push(c = { id: 'c' + listaNueva('').id, n }); if (!cols.includes(c.id)) cols.push(c.id);
+}
+const enRecetarios = x => datos.cols.filter(c => x.cols.includes(c.id)).map(c => c.n).join(', ');
+function hojaRecetarios() {
+  const x = receta(), id = x.id;
+  abreHoja('¿En qué recetario va?', `<form id="fq"><p style="margin:0 0 8px;color:var(--suave)">Puedes marcar más de uno.</p>${marcaRecetarios(x.cols)}<button class="b1" type="submit">Guardar</button></form>`);
+  $('fq').onsubmit = e => {
+    e.preventDefault(); const cols = [...$('fq').querySelectorAll('input:checked')].map(i => i.value), nuevo = $('rk').value.trim();
+    cierraHoja(() => {
+      if (!nuevo && cols.length === x.cols.length && cols.every(c => x.cols.includes(c))) return;
+      cambia(() => { conNuevo(cols, nuevo); datos.recetas.find(y => y.id === id).cols = cols; }, 'Recetario cambiado.');
+    });
+  };
+}
 function editaReceta(x) {
   const y = x || { n: '', cols: pantalla.c ? [pantalla.c] : [], ing: [], pasos: [] }; fotoNueva = null;
   abreHoja(x ? 'Cambiar la receta' : 'Nueva receta', `<form id="fr"><label for="rn">Nombre</label><input id="rn" maxlength="120" value="${esc(y.n)}" autocomplete="off">
     <div class="par"><div><label for="rr">Raciones</label><input id="rr" type="number" inputmode="numeric" min="1" max="99" value="${y.r || ''}"></div><div><label for="rp">Prepar. (min)</label><input id="rp" type="number" inputmode="numeric" min="0" max="9999" value="${y.prep || ''}"></div><div><label for="rc">Cocinado (min)</label><input id="rc" type="number" inputmode="numeric" min="0" max="9999" value="${y.coc || ''}"></div></div>
     <label for="ri">Ingredientes, uno por línea</label><textarea id="ri" placeholder="200 g de arroz&#10;2 huevos">${esc(y.ing.join('\n'))}</textarea>
     <label for="rs">Pasos, uno por línea</label><textarea id="rs">${esc(y.pasos.join('\n'))}</textarea>
-    <div class="rotulo">Colecciones</div>${datos.cols.map(c => `<label class="marca-si"><input type="checkbox" value="${esc(c.id)}" ${y.cols.includes(c.id) ? 'checked' : ''}><span>${esc(c.n)}</span></label>`).join('')}
-    <label for="rk">Colección nueva</label><input id="rk" maxlength="40" placeholder="Ej.: Sopas" autocomplete="off">
+    <div class="rotulo">Recetarios</div>${marcaRecetarios(y.cols)}
     <label for="ru">Enlace de la receta original</label><input id="ru" type="url" maxlength="500" value="${esc(y.url || '')}" placeholder="https://" autocomplete="off">
     <label for="ro">Notas</label><textarea id="ro" style="min-height:80px">${esc(y.nota || '')}</textarea>
     <button class="b2" type="button" id="rf">${y.foto ? 'Cambiar la foto' : 'Poner una foto'}</button><button class="b1" type="submit">Guardar</button></form>`);
@@ -1005,11 +1024,11 @@ function editaReceta(x) {
     e.preventDefault(); const n = $('rn').value.trim(), lin = id => $(id).value.split('\n').map(t => t.trim()).filter(Boolean), num = id => Math.max(0, Math.round(+$(id).value)) || 0;
     if (!n) { avisa('Escribe el nombre de la receta.'); return $('rn').focus(); }
     const url = $('ru').value.trim(); if (url && !enlace(url)) { avisa('El enlace tiene que empezar por https://'); return $('ru').focus(); }
-    const v = { n, r: num('rr'), prep: num('rp'), coc: num('rc'), ing: lin('ri'), pasos: lin('rs'), url, nota: $('ro').value.trim(), cols: [...$('fr').querySelectorAll('input:checked')].map(i => i.value) }, nueva = $('rk').value.trim(), id = x?.id || 'r' + listaNueva('').id, b = fotoNueva;
+    const v = { n, r: num('rr'), prep: num('rp'), coc: num('rc'), ing: lin('ri'), pasos: lin('rs'), url, nota: $('ro').value.trim(), cols: [...$('fr').querySelectorAll('input:checked')].map(i => i.value) }, nuevo = $('rk').value.trim(), id = x?.id || 'r' + listaNueva('').id, b = fotoNueva;
     cierraHoja(async () => {
       if (b) { FOTOS[id] = b; if (FURL[id]) { URL.revokeObjectURL(FURL[id]); delete FURL[id]; } v.foto = 'propia'; try { await almacen('readwrite', s => s.put(FOTOS, 'fotos')); } catch (e) { avisa('No se ha podido guardar la foto.'); } }
       cambia(() => {
-        if (nueva) { let c = datos.cols.find(c => clave(c.n) === clave(nueva)); if (!c) datos.cols.push(c = { id: 'c' + listaNueva('').id, n: nueva }); if (!v.cols.includes(c.id)) v.cols.push(c.id); }
+        conNuevo(v.cols, nuevo);
         const y = datos.recetas.find(y => y.id === id); if (y) Object.assign(y, v); else datos.recetas.unshift({ id, fuente: '', ...v });
       }, x ? 'Receta guardada.' : `${n}: guardada.`);
     });
@@ -1029,7 +1048,7 @@ function eligeFoto(hecho) {
 }
 const opcion = (i, t, f) => `<button type="button" class="op" onclick="cierraHoja(${f})">${mini(M[i])}${t}</button>`;
 function opcionesReceta() {
-  abreHoja('Receta', opcion('lapiz', 'Cambiar la receta', '()=>editaReceta(receta())') + opcion('comparte', 'Enviar los ingredientes', 'enviaReceta') + opcion('basura', 'Borrar la receta', 'borraReceta'));
+  abreHoja('Receta', opcion('lapiz', 'Cambiar la receta', '()=>editaReceta(receta())') + opcion('ordena', 'Cambiar de recetario', 'hojaRecetarios') + opcion('comparte', 'Enviar los ingredientes', 'enviaReceta') + opcion('basura', 'Borrar la receta', 'borraReceta'));
 }
 function borraReceta() {
   const x = receta(); cambia(() => { datos.recetas = datos.recetas.filter(y => y !== x); datos.borradas.push(x.id); }, `«${x.n}» borrada.`); history.back();
@@ -1041,16 +1060,16 @@ async function enviaReceta() {
 }
 function opcionesRecetas() {
   const c = datos.cols.find(x => x.id === pantalla.c);
-  abreHoja(c ? c.n : 'Recetas', opcion('mas', 'Añadir una receta', '()=>editaReceta()') + (c ? opcion('lapiz', 'Cambiar el nombre de la colección', 'hojaCol') + opcion('basura', 'Borrar la colección', 'borraCol') : '') + (claveImg() ? opcion('refresca', 'Traer recetas de mi nube', '()=>traeRecetas(claveImg(), true)') : ''));
+  abreHoja(c ? c.n : 'Recetas', opcion('mas', 'Añadir una receta', '()=>editaReceta()') + (c ? opcion('lapiz', 'Cambiar el nombre del recetario', 'hojaCol') + opcion('basura', 'Borrar el recetario', 'borraCol') : '') + (claveImg() ? opcion('refresca', 'Traer recetas de mi nube', '()=>traeRecetas(claveImg(), true)') : ''));
 }
 function hojaCol() {
   const c = datos.cols.find(x => x.id === pantalla.c);
-  abreHoja('Cambiar el nombre', `<form id="fk"><label for="kn">Nombre de la colección</label><input id="kn" maxlength="40" value="${esc(c.n)}" autocomplete="off"><button class="b1" type="submit">Guardar</button></form>`);
+  abreHoja('Cambiar el nombre', `<form id="fk"><label for="kn">Nombre del recetario</label><input id="kn" maxlength="40" value="${esc(c.n)}" autocomplete="off"><button class="b1" type="submit">Guardar</button></form>`);
   $('fk').onsubmit = e => { e.preventDefault(); const n = $('kn').value.trim(); if (!n) return avisa('Escribe un nombre.'); cierraHoja(() => cambia(() => { datos.cols.find(x => x.id === c.id).n = n; })); };
 }
 function borraCol() { // las recetas se quedan en «Todas»
   const c = pantalla.c, n = datos.cols.find(x => x.id === c).n;
-  cambia(() => { datos.cols = datos.cols.filter(x => x.id !== c); datos.recetas.forEach(x => { x.cols = x.cols.filter(y => y !== c); }); }, `Colección «${n}» borrada. Sus recetas siguen en Todas.`); history.back();
+  cambia(() => { datos.cols = datos.cols.filter(x => x.id !== c); datos.recetas.forEach(x => { x.cols = x.cols.filter(y => y !== c); }); }, `Recetario «${n}» borrado. Sus recetas siguen en Todas.`); history.back();
 }
 
 // Recetas de la nube del usuario: solo se añaden las que no están; ni pisa cambios ni devuelve las borradas
@@ -1059,7 +1078,7 @@ function importaRecetas(d) {
   const txt = v => typeof v === 'string' ? v : '', num = v => v > 0 && v < 1e5 ? Math.round(v) : 0, arr = v => Array.isArray(v) ? v.filter(t => typeof t === 'string' && t.trim()) : [], idok = v => /^[\w-]{1,80}$/.test(v);
   const hay = new Set([...datos.recetas.map(x => x.id), ...datos.borradas]), pasa = {};
   const nuevas = d.rec.filter(x => idok(x?.id) && txt(x.n) && !hay.has(x.id));
-  if (nuevas.length) (d.cols || []).filter(c => idok(c?.id) && txt(c.n)).forEach(c => { // una colección con el mismo nombre se aprovecha
+  if (nuevas.length) (d.cols || []).filter(c => idok(c?.id) && txt(c.n)).forEach(c => { // un recetario con el mismo nombre se aprovecha
     let y = datos.cols.find(y => y.id === c.id || clave(y.n) === clave(c.n)); if (!y && nuevas.some(x => arr(x.cols).includes(c.id))) datos.cols.push(y = { id: c.id, n: c.n }); if (y) pasa[c.id] = y.id;
   });
   datos.recetas.push(...nuevas.map(x => ({ id: x.id, n: x.n, cols: [...new Set(arr(x.cols).map(c => pasa[c]).filter(Boolean))], r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota), fuente: txt(x.fuente), url: enlace(txt(x.url)), foto: enlace(txt(x.foto)) })));
@@ -1085,7 +1104,7 @@ function abrirMenu() {
     <button type="button" class="op" onclick="cierraHoja();cargaImagenes()">${mini(M.imagen)}${Object.keys(MIS).length ? 'Cambiar mis imágenes' : 'Cargar mis imágenes'}</button>
     ${Object.keys(MIS).length ? `<button type="button" class="op" onclick="cierraHoja(quitaImagenes)">${mini(M.basura)}Quitar mis imágenes</button>` : ''}
     <details><summary>Cómo funciona</summary>
-      <p>En «Mis recetas» guardas recetas por colecciones. Dentro de cada una cambias las raciones y mandas los ingredientes a la lista de la compra.</p>
+      <p>En «Mis recetas» guardas recetas por recetarios. En cada receta ves en cuál está, y lo cambias tocándolo. También cambias las raciones y mandas los ingredientes a la lista de la compra.</p>
       <p>Al abrir la app vuelves a la última pantalla que dejaste.</p>
       <p>Escribe abajo lo que necesitas: van saliendo propuestas y tocas la que quieras. También puedes escribirlo entero y pulsar +. Puedes poner la cantidad («2 leche», «1 kg de patatas») y varias cosas separadas por comas.</p>
       <p>Toca un producto cuando ya lo tengas. Si te equivocas, pulsa Deshacer.</p>
