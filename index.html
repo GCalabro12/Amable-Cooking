@@ -228,7 +228,7 @@ h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.01'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.02'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -651,11 +651,11 @@ setTimeout(cerrarSplash, 1500);
 
 let instEvt = null;
 const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, esIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-$('instalar').hidden = instalada || !esIOS;
+$('instalar').hidden = instalada; // siempre a la vista hasta que esté instalada
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; $('instalar').hidden = false; });
 addEventListener('appinstalled', () => { instEvt = null; $('instalar').hidden = true; avisa('Amable Cooking instalada. Ya la tienes en tu pantalla de inicio.'); });
 async function instalarApp() {
-  if (instEvt) { instEvt.prompt(); await instEvt.userChoice.catch(() => {}); instEvt = null; $('instalar').hidden = true; }
+  if (instEvt) { instEvt.prompt(); await instEvt.userChoice.catch(() => {}); instEvt = null; }
   else avisa(esIOS ? 'Toca Compartir y luego «Añadir a pantalla de inicio».' : 'Abre el menú del navegador (⋮) y toca «Instalar aplicación».');
 }
 
