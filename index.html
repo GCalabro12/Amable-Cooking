@@ -92,6 +92,8 @@ html.oscuro .pi-seal::before{background-color:#fff}
 .ficha .toca{width:100%;height:100%;min-height:112px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ficha .toca:active{transform:scale(.96)}
 .ficha svg.linea{width:42px;height:42px}
+.dib{display:block;width:84px;max-width:100%;height:58px;background:currentColor;-webkit-mask:var(--d) center/contain no-repeat;mask:var(--d) center/contain no-repeat}
+.sug .dib{width:32px;height:28px}
 .ficha .letra{font:600 34px/42px var(--serif)}
 .ficha b{font-size:14px;line-height:17px;font-weight:650;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ficha small{font-size:13px;line-height:16px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -228,7 +230,7 @@ h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.03'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.04'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -432,6 +434,7 @@ function ficha(n, l = lista()) {
 // ============================================================================
 const GUARDA = 'amablecooking-datos';
 let datos = lee();
+let MIS = Object.create(null), URLS = {}; // imágenes del usuario y sus direcciones temporales
 function lee() {
   try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d && Array.isArray(d.listas)) return { propios: {}, ...d }; } catch (e) {}
   return { v: 1, mer: 1, propios: {}, listas: [listaNueva('La compra')] };
@@ -466,11 +469,13 @@ const orden = l => [...new Set([...l.orden, ...secs(l).map(s => s.id)])].filter(
 // PINTAR
 // ============================================================================
 const svg = (i, cl = '') => `<svg class="linea ${cl}" viewBox="0 0 48 48" aria-hidden="true"><path d="${ICO[i] || ICO.bolsa}"/></svg>`;
+// Dibujo de un producto: el que haya cargado el usuario, el icono propio o la inicial
+const dibujo = (k, i, n) => MIS[k] ? `<span class="dib" style="--d:url(${dibURL(k)})" aria-hidden="true"></span>` : i ? svg(i) : `<span class="letra" aria-hidden="true">${esc([...n][0])}</span>`;
 const mini = d => `<svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const M = {
   lapiz: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', equis: 'M6 6l12 12M18 6L6 18', mas: 'M12 5v14M5 12h14',
   comparte: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', ordena: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4', basura: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
-  escoba: 'M5 12l5 5L20 7', movil: 'M7 3h10v18H7zM11 18h2', refresca: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', sube: 'M12 19V5M6 11l6-6 6 6', baja: 'M12 5v14M6 13l6 6 6-6'
+  imagen: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', escoba: 'M5 12l5 5L20 7', movil: 'M7 3h10v18H7zM11 18h2', refresca: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', sube: 'M12 19V5M6 11l6-6 6 6', baja: 'M12 5v14M6 13l6 6 6-6'
 };
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -486,7 +491,7 @@ function pintaInicio() {
   }).join('') + `<button type="button" class="tarjeta nueva" onclick="hojaNombre()">${mini(M.mas)}<span><b>Nueva lista</b><small>Para otra tienda o para otra persona</small></span></button>`;
 }
 function tarjeta(x, pend, origen) {
-  return `<div class="ficha ${pend ? 'pend' : ''}"><button type="button" class="toca" data-k="${esc(x.k)}" data-o="${origen}" aria-label="${esc(x.n + (x.d ? ', ' + x.d : '') + (pend ? '. Marcar como comprado' : '. Añadir a la lista'))}">${x.i ? svg(x.i) : `<span class="letra" aria-hidden="true">${esc([...x.n][0])}</span>`}<b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>${pend ? `<button type="button" class="lapiz" data-edita="${esc(x.k)}" aria-label="Editar ${esc(x.n)}">${mini(M.lapiz)}</button>` : ''}</div>`;
+  return `<div class="ficha ${pend ? 'pend' : ''}"><button type="button" class="toca" data-k="${esc(x.k)}" data-o="${origen}" aria-label="${esc(x.n + (x.d ? ', ' + x.d : '') + (pend ? '. Marcar como comprado' : '. Añadir a la lista'))}">${dibujo(x.k, x.i, x.n)}<b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>${pend ? `<button type="button" class="lapiz" data-edita="${esc(x.k)}" aria-label="Editar ${esc(x.n)}">${mini(M.lapiz)}</button>` : ''}</div>`;
 }
 function pliegue(id, icono, nombre, dentro) {
   const ab = abiertas.has(id);
@@ -554,7 +559,7 @@ function sugiere() {
     r = todos.map(x => { const y = llano(x.n); return [y.startsWith(q) ? 0 : y.includes(' ' + q) ? 1 : 9, x]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || usado.has(b[1].k) - usado.has(a[1].k) || a[1].n.length - b[1].n.length).slice(0, 8).map(x => x[1]);
   }
   caja.hidden = !r.length;
-  caja.innerHTML = r.map(x => `<button type="button" class="${l.items.some(y => y.k === x.k && y.p) ? 'pend' : ''}" data-n="${esc(x.n)}" data-d="${esc(d)}">${svg(x.i)}${esc(x.n)}</button>`).join('');
+  caja.innerHTML = r.map(x => `<button type="button" class="${l.items.some(y => y.k === x.k && y.p) ? 'pend' : ''}" data-n="${esc(x.n)}" data-d="${esc(d)}">${MIS[x.k] ? dibujo(x.k) : svg(x.i)}${esc(x.n)}</button>`).join('');
 }
 $('sug').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -688,11 +693,53 @@ function mueve(i, d) {
 }
 
 // ============================================================================
+// IMÁGENES DEL USUARIO: un archivo suyo que se guarda solo en este dispositivo (IndexedDB)
+// { app:'amablecooking', tipo:'imagenes', img:{ clave: webp en base64 } }
+// ============================================================================
+function almacen(modo, hacer) {
+  return new Promise((ok, mal) => {
+    const a = indexedDB.open('amablecooking', 1);
+    a.onupgradeneeded = () => a.result.createObjectStore('cosas');
+    a.onerror = () => mal(a.error);
+    a.onsuccess = () => { const t = a.result.transaction('cosas', modo), q = hacer(t.objectStore('cosas')); t.oncomplete = () => { a.result.close(); ok(q.result); }; t.onerror = t.onabort = () => { a.result.close(); mal(t.error); }; };
+  });
+}
+function dibURL(k) {
+  return URLS[k] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(MIS[k]), x => x.charCodeAt(0))], { type: 'image/webp' }));
+}
+function ponImagenes(img) { Object.values(URLS).forEach(u => URL.revokeObjectURL(u)); URLS = {}; MIS = Object.assign(Object.create(null), img); pinta(); }
+function cargaImagenes() {
+  const f = document.createElement('input'); f.type = 'file'; f.id = 'archivo'; f.hidden = true; // sin filtro: Drive a veces oculta los .json
+  f.onchange = async () => {
+    const a = f.files[0]; f.remove(); if (!a) return;
+    let img;
+    try {
+      if (a.size > 2e7) throw 0;
+      const d = JSON.parse(await a.text()); if (d.app !== 'amablecooking' || d.tipo !== 'imagenes') throw 0;
+      img = Object.fromEntries(Object.entries(d.img).filter(([, v]) => typeof v === 'string' && /^UklGR[\w+/]+=*$/.test(v) && v.length % 4 === 0));
+      if (!Object.keys(img).length) throw 0;
+    } catch (e) { return avisa('Ese archivo no es el de las imágenes de Amable Cooking.'); }
+    try { await almacen('readwrite', s => s.put(img, 'imagenes')); }
+    catch (e) { return avisa('No se han podido guardar las imágenes. Puede que falte espacio.'); }
+    navigator.storage?.persist?.().catch(() => {});
+    ponImagenes(img); avisa(`${Object.keys(img).length} imágenes cargadas.`);
+  };
+  document.body.append(f); f.click();
+}
+async function quitaImagenes() {
+  try { await almacen('readwrite', s => s.delete('imagenes')); } catch (e) { return avisa('No se han podido quitar las imágenes.'); }
+  ponImagenes(); avisa('Imágenes quitadas. Vuelven los iconos de la app.');
+}
+almacen('readonly', s => s.get('imagenes')).then(img => { if (img) ponImagenes(img); }).catch(() => {});
+
+// ============================================================================
 // MENÚ ☰, AVISOS, INSTALAR Y ACTUALIZAR
 // ============================================================================
 function abrirMenu() {
   let t = 'auto'; try { t = localStorage.getItem('amablecooking-tema') || 'auto'; } catch (e) {}
   abreHoja('Menú', `${instalada ? '' : `<button type="button" class="op" onclick="cierraHoja(instalarApp)">${mini(M.movil)}Instalar en el móvil</button>`}
+    <button type="button" class="op" onclick="cierraHoja();cargaImagenes()">${mini(M.imagen)}${Object.keys(MIS).length ? 'Cambiar mis imágenes' : 'Cargar mis imágenes'}</button>
+    ${Object.keys(MIS).length ? `<button type="button" class="op" onclick="cierraHoja(quitaImagenes)">${mini(M.basura)}Quitar mis imágenes</button>` : ''}
     <details><summary>Cómo funciona</summary>
       <p>Escribe abajo lo que falta y pulsa +. Puedes poner la cantidad («2 leche», «1 kg de patatas») y varias cosas separadas por comas.</p>
       <p>Toca un producto cuando ya lo tengas. Si te equivocas, pulsa Deshacer.</p>
