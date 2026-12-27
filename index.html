@@ -320,7 +320,7 @@ a.op{color:inherit;text-decoration:none}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.13'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.14'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -1213,19 +1213,26 @@ function importaRecetas(d) {
     let y = datos.cols.find(y => y.id === c.id || clave(y.n) === clave(c.n)); if (!y && nuevas.some(x => arr(x.cols).includes(c.id))) datos.cols.push(y = { id: c.id, n: c.n }); if (y) pasa[c.id] = y.id;
   });
   datos.recetas.push(...nuevas.map(x => ({ id: x.id, n: x.n, cols: [...new Set(arr(x.cols).map(c => pasa[c]).filter(Boolean))], r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota), fuente: txt(x.fuente), url: enlace(txt(x.url)), foto: fotoNube(x) ? 'propia' : enlace(txt(x.foto)) })));
-  if (nuevas.length || !datos.recNube) { datos.recNube = 1; guarda(); pinta(); }
+  // Una receta que llegó incompleta se completa solo si nadie la ha tocado aquí (antes = cómo llegó)
+  const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b); let mejoras = 0;
+  d.rec.forEach(x => {
+    const y = x?.antes && datos.recetas.find(y => y.id === x.id);
+    if (!y || !igual([y.ing, y.pasos, y.nota], [x.antes.ing, x.antes.pasos, x.antes.nota])) return;
+    Object.assign(y, { r: num(x.r), prep: num(x.prep), coc: num(x.coc), ing: arr(x.ing), pasos: arr(x.pasos), nota: txt(x.nota) }); delete raciones[y.id]; mejoras++;
+  });
+  if (nuevas.length || mejoras || !datos.recNube) { datos.recNube = 1; guarda(); pinta(); }
   if (nuevas.some(fotoNube)) almacen('readwrite', s => s.put(FOTOS, 'fotos')).catch(() => avisa('No se ha podido guardar la foto.'));
-  return nuevas.length;
+  return [nuevas.length, mejoras];
 }
 async function traeRecetas(k, pedido) {
   try {
     let v = ''; // sello del paquete: si es el de la última vez, no se vuelve a bajar entero
-    if (!pedido) { const s = await fetch(NUBE + 'sello', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }).catch(() => {}); if (s?.ok) v = (await s.text()).slice(0, 80); if (v && v === datos.selloNube) return; }
+    if (!pedido) { const s = await fetch(NUBE + 'sello', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }).catch(() => {}); if (s?.ok) v = 'm-' + (await s.text()).slice(0, 80); /* m-: hasta la v1.13 no se completaban recetas, y su sello no cuenta */ if (v && v === datos.selloNube) return; }
     const q = await fetch(NUBE + 'recetas', { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' });
     if (q.status === 401) { if (claveImg() === k) claveImg(''); return avisa('Ese enlace privado ya no vale.'); }
     if (q.status === 404 && !pedido) return; if (!q.ok) throw 0;
-    const n = importaRecetas(await q.json()); if (v) { datos.selloNube = v; guarda(); }
-    if (n || pedido) avisa(n ? plural(n, 'receta añadida', 'recetas añadidas') + '.' : 'Ya tienes todas las recetas de tu nube.');
+    const [n, m] = importaRecetas(await q.json()); if (v) { datos.selloNube = v; guarda(); }
+    if (n || m || pedido) avisa(n || m ? [n && plural(n, 'receta añadida', 'recetas añadidas'), m && plural(m, 'receta completada', 'recetas completadas')].filter(Boolean).join(' y ') + '.' : 'Ya tienes todas las recetas de tu nube.');
   } catch (e) { if (pedido || !datos.recNube) avisa('No se han podido traer tus recetas. Se intentará otra vez al abrir la app con internet.'); }
 }
 
