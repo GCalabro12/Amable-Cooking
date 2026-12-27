@@ -164,10 +164,11 @@ h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}.conmas h2.zona{margin:0
 @media(min-width:600px){.portada{border-radius:22px;margin-top:14px}}
 .portada svg{width:80px;height:80px}
 .nombre{font:600 26px/33px var(--serif);margin:16px 0 4px;overflow-wrap:anywhere}
-.lineaRec{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.lineaRec .recetario{margin:0}
-.recetario{display:flex;align-items:center;gap:10px;max-width:100%;min-height:44px;margin:6px 0;padding:6px 12px;border:1px solid var(--raya);border-radius:14px;background:var(--carta);text-align:left;font-size:15px}
-.recetario span{min-width:0;overflow-wrap:anywhere}
-.recetario svg{width:16px;height:16px;flex:none;color:var(--icono)}
+.lineaRec{display:flex;align-items:center;gap:4px}
+.recetario{min-width:0;min-height:44px;padding:4px 0;text-align:left;font-size:15px;color:var(--suave);overflow-wrap:anywhere}
+.recetario b{color:var(--marca);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#compa{width:44px;height:44px;display:grid;place-items:center;color:var(--marca);flex:none}
+#compa svg{width:21px;height:21px}
 .origen{color:var(--marca);font-weight:600;font-size:15px;display:inline-block;padding:6px 0}
 .datos{color:var(--suave);margin:2px 0 14px}
 #receta .tres{margin-bottom:14px}#receta .tres button{min-height:48px;font-size:16px}
@@ -319,7 +320,7 @@ a.op{color:inherit;text-decoration:none}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.11'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.12'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -847,9 +848,17 @@ function borraLista() { // se borra al momento, con «Deshacer»
   const l = lista(); cambia(() => { datos.listas = datos.listas.filter(x => x !== l); }, `Lista «${l.nombre}» borrada.`);
   history.back();
 }
+// Firma de lo que se comparte. El nombre se pregunta la primera vez y se cambia en el menú ☰
+const firma = () => `_Compartido desde Amable Cooking${datos.yo ? ' por ' + datos.yo : ''}_`;
+function hojaYo(luego) {
+  abreHoja('Tu nombre', `<form id="fy"><p style="margin:0 0 8px;color:var(--suave)">Sale al final de lo que compartes: «Compartido desde Amable Cooking por…».</p><label for="yo">Nombre de quien comparte</label><input id="yo" maxlength="40" value="${esc(datos.yo || '')}" autocomplete="given-name"><button class="b1" type="submit">${luego ? 'Compartir' : 'Guardar'}</button></form>`);
+  $('yo').focus();
+  $('fy').onsubmit = e => { e.preventDefault(); const n = $('yo').value.replace(/\s+/g, ' ').trim(); cierraHoja(() => { datos.yo = n; guarda(); luego ? luego() : avisa('Guardado.'); }); };
+}
 async function envia() {
   const l = lista(), f = faltan(l); if (!f.length) return avisa('No hay nada pendiente que enviar.');
-  const t = l.nombre + '\n' + orden(l).map(s => [SEC[s].nombre, f.filter(x => x.s === s)]).filter(x => x[1].length).map(([n, g]) => `\n${n}\n${g.map(x => `- ${x.n}${x.d ? ` (${x.d})` : ''}`).join('\n')}`).join('\n');
+  if (datos.yo === undefined) return hojaYo(envia);
+  const t = l.nombre + '\n' + orden(l).map(s => [SEC[s].nombre, f.filter(x => x.s === s)]).filter(x => x[1].length).map(([n, g]) => `\n${n}\n${g.map(x => `- ${x.n}${x.d ? ` (${x.d})` : ''}`).join('\n')}`).join('\n') + '\n\n' + firma();
   if (navigator.share) { try { return await navigator.share({ title: l.nombre, text: t }); } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); avisa('Lista copiada. Pégala donde quieras.'); } catch (e) { avisa('No se ha podido copiar la lista.'); }
 }
@@ -1030,7 +1039,7 @@ function pintaReceta(x) {
   const ing = pestana === 'ing', r = raciones[x.id] || x.r, u = enlace(x.url);
   $('tituloRec').textContent = datos.cols.find(c => c.id === pantalla.c)?.n || 'Receta';
   $('cuerpoRec').innerHTML = `${foto(x, 'portada')}<h2 class="nombre">${esc(x.n)}</h2>${u ? `<a class="origen" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver la original${x.fuente ? ' en ' + esc(x.fuente) : ''}</a>` : x.fuente ? `<span class="origen">${esc(x.fuente)}</span>` : ''}
-    <div class="lineaRec"><button type="button" class="recetario" onclick="hojaRecetarios()" aria-label="${esc(enRecetarios(x) ? 'Recetario: ' + enRecetarios(x) : 'Sin recetario')}. Cambiar"><span>${enRecetarios(x) ? `Recetario: <b>${esc(enRecetarios(x))}</b>` : 'Sin recetario. <b>Elegir uno</b>'}</span>${mini(M.lapiz)}</button><button type="button" class="recetario" id="compa" onclick="enviaReceta()">${mini(M.comparte)}<b>Compartir</b></button></div>
+    <div class="lineaRec"><button type="button" class="recetario" onclick="hojaRecetarios()" aria-label="${esc(enRecetarios(x) ? 'Recetario: ' + enRecetarios(x) : 'Sin recetario')}. Cambiar"><span>${enRecetarios(x) ? `Recetario: <b>${esc(enRecetarios(x))}</b>` : 'Sin recetario. <b>Elegir uno</b>'}</span></button><button type="button" id="compa" onclick="enviaReceta()" aria-label="Compartir la receta">${mini(M.comparte)}</button></div>
     <p class="datos">${[x.prep && 'Preparar: ' + minutos(x.prep), x.coc && 'Cocinar: ' + minutos(x.coc)].filter(Boolean).join(' · ')}</p>
     <div class="tres">${[['ing', 'Ingredientes'], ['pas', 'Preparación']].map(([v, n]) => `<button type="button" aria-pressed="${v === pestana}" onclick="ponPestana('${v}')">${n}</button>`).join('')}</div>
     ${ing ? `${r ? `<div class="racion"><button type="button" class="redondo" onclick="masRaciones(-1)" ${r > 1 ? '' : 'disabled'} aria-label="Menos raciones">${mini(M.menos)}</button><b aria-live="polite">${plural(r, 'ración', 'raciones')}</b><button type="button" class="redondo" onclick="masRaciones(1)" aria-label="Más raciones">${mini(M.mas)}</button></div>` : ''}
@@ -1137,6 +1146,7 @@ function textoReceta(x) {
   if (x.ing.length) t.push('', '*Ingredientes*', ...x.ing.map(i => /:$/.test(i) ? '\n' + i : '- ' + escala(i, f)));
   if (x.pasos.length) t.push('', '*Preparación*', ...x.pasos.map(i => /:$/.test(i) ? '\n' + i : `${++n}. ${i}`));
   if (u) t.push('', (x.pasos.length ? 'Receta original: ' : 'Los pasos están aquí: ') + u);
+  t.push('', firma());
   return t.join('\n');
 }
 // La foto se prepara al abrir la receta, para tenerla lista al compartir. Va en JPEG: en WebP, WhatsApp la toma por un sticker
@@ -1160,6 +1170,7 @@ function fotoEnviar(x) {
 }
 // El menú de compartir del móvil (WhatsApp, correo…); donde no lo hay, las mismas opciones a mano
 async function enviaReceta() {
+  if (datos.yo === undefined) return hojaYo(enviaReceta);
   const x = receta(), t = textoReceta(x), f = await Promise.race([fotoEnviar(x), new Promise(ok => setTimeout(ok, 3500, null))]); // el permiso del toque dura unos 5 segundos
   if (navigator.share) {
     const con = f && navigator.canShare?.({ files: [f] });
@@ -1216,6 +1227,7 @@ function abrirMenu() {
     ${claveImg() && Object.keys(MIS).length ? '' : `<button type="button" class="op" onclick="cierraHoja(hojaEnlace)">${mini(M.imagen)}Pegar mi enlace privado</button>`}
     <button type="button" class="op" onclick="cierraHoja();cargaImagenes()">${mini(M.imagen)}${Object.keys(MIS).length ? 'Cambiar mis imágenes' : 'Cargar mis imágenes'}</button>
     ${Object.keys(MIS).length ? `<button type="button" class="op" onclick="cierraHoja(quitaImagenes)">${mini(M.basura)}Quitar mis imágenes</button>` : ''}
+    <button type="button" class="op" onclick="cierraHoja(()=>hojaYo())">${mini(M.comparte)}Tu nombre al compartir</button>
     <details><summary>Cómo funciona</summary>
       <p>En «Mis recetas» guardas recetas por recetarios. En cada receta ves en cuál está, y lo cambias tocándolo. También cambias las raciones y mandas los ingredientes a la lista de la compra.</p>
       <p>Al abrir la app vuelves a la última pantalla que dejaste.</p>
