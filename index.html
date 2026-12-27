@@ -228,7 +228,7 @@ h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.02'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.03'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -309,12 +309,31 @@ const ICO = {
   tirita: 'M8 29L29 8c7-6 17 4 11 11L19 40C12 46 2 36 8 29zM18 19l11 11M29 18l-11 11',
   pila: 'M14 12h20v30H14zM20 12V7h8v5M24 18v8M20 22h8M20 35h8',
   bombilla: 'M18 33c0-5-7-7-7-15a13 13 0 0 1 26 0c0 8-7 10-7 15zM19 38h10M21 42h6M20 19l4 4 4-4',
-  bolsa: 'M10 17h28l3 25H7zM17 23v-9a7 7 0 0 1 14 0v9'
+  bolsa: 'M10 17h28l3 25H7zM17 23v-9a7 7 0 0 1 14 0v9',
+  esparrago: 'M16 42V14c0-4 2-7 3-8 1 1 3 4 3 8v28M27 42V18c0-4 2-7 3-8 1 1 3 4 3 8v24M14 34h21M16 15l3 4 3-4M27 19l3 4 3-4',
+  puerro: 'M9 39c-3-3 0-7 3-8l14-13 5 5-13 14c-2 3-6 5-9 2zM26 18c1-6 3-10 8-13M29 20c4-6 8-8 14-9M31 23c5-2 8-2 11 1M7 41l-3 3',
+  calabaza: 'M24 15c-5-3-9-1-10 1-6 0-9 5-9 11s4 13 10 13c2 1 4 1 6 0 2 1 4 1 6 0 2 1 4 1 6 0 6 0 10-7 10-13s-3-11-9-11c-1-2-5-4-10-1zM24 15c0-4 1-7 5-9M24 15c-6 6-6 18-3 25M24 15c6 6 6 18 3 25',
+  aceituna: 'M8 32c-3-6 1-13 7-13s9 7 6 13-10 6-13 0zM27 34c-3-6 1-13 7-13s9 7 6 13-10 6-13 0zM15 19c2-6 7-10 14-12M34 21c0-6-2-11-5-14M29 7c4-3 9-2 12 1-4 3-9 2-12-1z' + p([15, 25], [34, 27]),
+  tarta: 'M7 27c0-4 2-6 6-6h22c4 0 6 2 6 6v14H7zM7 29c4 5 7 5 11 0 4 5 8 5 12 0 4 5 7 5 11 0M16 21v-7M24 21v-7M32 21v-7M16 10V8M24 10V8M32 10V8',
+  cacahuete: 'M14 8c7-5 14 1 13 8 0 4 2 5 6 6 8 2 11 10 6 16-6 7-16 3-18-5-1-4-3-5-6-7-8-4-8-13-1-18z' + p([16, 14], [20, 19], [30, 29], [34, 34], [22, 12]),
+  servilleta: 'M24 8l19 14-19 14L5 22zM5 22v5l19 14 19-14v-5M5 24.5l19 14 19-14M24 8v28',
+  escoba: 'M40 6L25 23M19 20l10 9M19 20C12 22 7 28 5 36l13 7c6-3 10-8 11-14M12 32l6 7M17 27l6 7',
+  tubo: 'M14 7h20l-3 28H17zM19 35h10v6H19zM16 14h16M21 21h6',
+  pastilla: 'M7 12h34v24H7zM24 12v24' + c(15.5, 20, 3) + c(15.5, 29, 3) + c(32.5, 20, 3) + c(32.5, 29, 3),
+  guante: 'M15 42V27l-7-7c-2-3 1-6 4-4l5 4V10c0-4 5-4 5 0v8V8c0-4 5-4 5 0v10-8c0-4 5-4 5 0v9-5c0-4 5-4 5 0v14c0 5-2 8-4 10v4zM15 36h18',
+  cuenco: 'M5 23h38c0 9-5 15-12 17H17C10 38 5 32 5 23zM11 23c1-7 6-11 13-11s12 4 13 11' + p([18, 18], [24, 16], [30, 18], [21, 21], [27, 21]),
+  donut: c(24, 24, 17) + c(24, 24, 6) + p([13, 20], [18, 12], [30, 12], [36, 22], [33, 32], [22, 36], [13, 30]),
+  botella: 'M20 5h8v11c0 3 5 5 5 10v16H15V26c0-5 5-7 5-10zM20 11h8M15 28h18M15 36h18',
+  tableta: 'M7 22l12-7 14 5v14l-12 7-14-5zM7 22l14 5 12-7M21 27v14M35 7l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z',
+  gelatina: 'M12 36c0-12 3-24 12-24s12 12 12 24M6 36h36v4H6zM20 13c-3 6-4 14-4 23M28 13c3 6 4 14 4 23M24 12v24',
+  vela: 'M17 20h14v22H17zM24 20v-4M24 16c-4-3-2-7 0-10 2 3 4 7 0 10zM17 28c4 0 3 5 7 5s3-5 7-5',
+  mezclaseca: 'M12 10h24v31H12zM12 17h24M18 26a6 5 0 0 0 12 0zM21 22h.01M25 21h.01M28 23h.01'
 };
 
 // ============================================================================
 // CATÁLOGO: secciones del supermercado. Cada producto: «Nombre:icono»
 // ============================================================================
+function seccion([id, nombre, icono, txt]) { return { id, nombre, icono, prod: txt ? txt.split(',').map(x => { const [n, i] = x.split(':'); return { n, i, s: id }; }) : [] }; }
 const SECCIONES = [
   ['fruta', 'Fruta y verdura', 'manzana', 'Manzanas:manzana,Peras:pera,Plátanos:platano,Naranjas:naranja,Mandarinas:naranja,Limones:limon,Uvas:uvas,Fresas:fresa,Frambuesas:fresa,Arándanos:uvas,Cerezas:cereza,Melocotones:manzana,Kiwis:naranja,Mango:pera,Melón:sandia,Sandía:sandia,Piña:pina,Aguacates:aguacate,Tomates:tomate,Tomates cherry:cereza,Lechuga:lechuga,Ensalada en bolsa:lechuga,Espinacas:hierba,Zanahorias:zanahoria,Cebollas:cebolla,Ajos:ajo,Puerros:hierba,Pimientos:pimiento,Patatas:patata,Boniatos:patata,Calabacines:calabacin,Pepinos:calabacin,Berenjenas:berenjena,Calabaza:tomate,Brócoli:brocoli,Coliflor:brocoli,Judías verdes:legumbre,Champiñones:seta,Setas:seta,Perejil:hierba,Albahaca:hierba,Jengibre:patata'],
   ['pan', 'Panadería y dulces', 'pan', 'Pan:pan,Barra de pan:barra,Pan de molde:pan,Pan integral:pan,Pan rallado:saco,Tostadas:pan,Cruasanes:croissant,Magdalenas:yogur,Galletas:galleta,Bizcocho:pan,Tortitas de maíz:galleta,Chocolate:chocolate,Caramelos:galleta'],
@@ -329,8 +348,31 @@ const SECCIONES = [
   ['higiene', 'Higiene y botiquín', 'jabon', 'Gel de ducha:jabon,Champú:champu,Acondicionador:champu,Jabón de manos:jabon,Pasta de dientes:diente,Cepillo de dientes:diente,Hilo dental:diente,Desodorante:spray,Crema hidratante:bote,Crema solar:champu,Compresas:papel,Tampones:papel,Pañuelos:papel,Cuchillas de afeitar:bolsa,Tiritas:tirita,Paracetamol:tirita'],
   ['familia', 'Bebé y mascotas', 'huella', 'Pañales:biberon,Toallitas:papel,Leche infantil:biberon,Potitos:bote,Comida de gato:huella,Arena de gato:saco,Comida de perro:huella'],
   ['otros', 'Otros', 'bolsa', '']
-].map(([id, nombre, icono, txt]) => ({ id, nombre, icono, prod: txt ? txt.split(',').map(x => { const [n, i] = x.split(':'); return { n, i, s: id }; }) : [] }));
-const SEC = Object.fromEntries(SECCIONES.map(s => [s.id, s]));
+].map(seccion);
+
+// MERCADONA: secciones en el orden de la tienda, con sus artículos.
+// Cada artículo va en la sección donde se encuentra en la tienda, aunque no sea la habitual.
+const MERCADONA = [
+  ['fruta', 'Frutas y vegetales', 'manzana', 'Aceite de coco:bote,Aceitunas:aceituna,Acelgas:lechuga,Aguacate:aguacate,Albahaca:hierba,Albaricoques:manzana,Alcachofas:brocoli,Apio:puerro,Arándanos:uvas,Berenjena:berenjena,Boniatos:patata,Brócoli:brocoli,Cabeza de ajo:ajo,Calabacín:calabacin,Calabaza:calabaza,Canónigos:hierba,Castañas:nuez,Cebollas:cebolla,Cebolletas:puerro,Cebollino:hierba,Cerezas:cereza,Champiñones:seta,Chiles:zanahoria,Chucrut:bote,Cilantro:hierba,Ciruelas:cereza,Col china:lechuga,Coles de Bruselas:lechuga,Coliflor:brocoli,Edamame:legumbre,Espárragos:esparrago,Espinacas:hierba,Fresas:fresa,Frutos rojos:cereza,Gazpacho:leche,Granada:naranja,Guacamole:aguacate,Guisantes:legumbre,Higos:pera,Hinojo:cebolla,Judías verdes:legumbre,Kiwi:naranja,Lechuga:lechuga,Lima:limon,Limón:limon,Maíz dulce:maiz,Mandarinas:naranja,Mango:pera,Manzana fuji:manzana,Manzana verde:manzana,Manzanas:manzana,Maracuyá:naranja,Mazorca de maíz:maiz,Melocotón:manzana,Melón:sandia,Menta:hierba,Mezclum:lechuga,Moras:uvas,Naranjas:naranja,Nectarina:manzana,Palitos de zanahoria:zanahoria,Papaya:pera,Patatas:patata,Pepino:calabacin,Peras:pera,Perejil:hierba,Pimiento:pimiento,Pimiento escalibado:pimiento,Pimientos de Padrón:pimiento,Piña:pina,Plátanos:platano,Pomelo:naranja,Portobelos:seta,Puerros:puerro,Rábanos:zanahoria,Remolacha:cebolla,Repollo:lechuga,Rúcula:hierba,Sandía:sandia,Setas:seta,Tomate concentrado:lata,Tomate seco:tomate,Tomates:tomate,Tomates cherry:cereza,Uvas:uvas,Verduras:brocoli,Zanahorias:zanahoria'],
+  ['congelados', 'Congelados y conveniencia', 'copo', 'Alitas de pollo:pollo,Arroz:cuenco,Base de pizza:pizza,Burritos:barra,Café en grano:cafe,Cebolla caramelizada:cebolla,Comida china:cuenco,Comida india:cuenco,Comida italiana:cuenco,Comida mexicana:cuenco,Croquetas:salchicha,Encurtidos:bote,Espinacas congeladas:hierba,Guisantes baby:legumbre,Helado:helado,Lasaña:mantequilla,Merluza:pescado,Nuggets:pollo,Palitos de pescado:pescado,Patatas fritas:patata,Pizza:pizza,Setas congeladas:seta,Tomate triturado natural:leche,Verduras congeladas:copo,Yerba Amanda:hierba'],
+  ['pan', 'Pan y pasteles', 'pan', 'Bagels:donut,Baguette:barra,Barra de pan:barra,Bollos:pan,Café en saquitos:cafe,Copos de avena:cuenco,Croissant:croissant,Donuts:donut,Eritritol:azucar,Galletas sin gluten:galleta,Gofres:chocolate,Harina:harina,Impulsor bizcochos:mezclaseca,Levadura en polvo:mezclaseca,Magdalenas:yogur,Matcha:te,Mezcla para tortitas:mezclaseca,Oreo:galleta,Pan:pan,Pan de molde:pan,Pan rallado:mezclaseca,Panela:azucar,Tahini:bote,Tarta:tarta,Té:te,Tostadas:pan,Vainilla:mezclaseca,Yogur proteico:yogur'],
+  ['aperitivos', 'Aperitivos y dulces', 'galleta', 'Aperitivos:saco,Barra de chocolate:chocolate,Barritas de cereales:mantequilla,Bicarbonato:mezclaseca,Bombones:chocolate,Cacahuetes:cacahuete,Chicles:mantequilla,Chocolate:chocolate,Crackers:galleta,Crema de cacao:bote,Fruta desecada:saco,Galletas:galleta,Mermelada:bote,Miel:bote,Mix frutos secos:nuez,Natillas:yogur,Olivas:aceituna,Palomitas:maiz,Pastel:tarta,Patatas chips:saco,Rellenos de chocolate:croissant,Turrón:chocolate'],
+  ['bebidas', 'Bebidas', 'agua', 'Agua embotellada:agua,Agua tónica:refresco,Batido de frutas:zumo,Bebida energética:refresco,Bebida isotónica:agua,Café:cafe,Cápsulas de café:cafe,Cava:vino,Cerveza:cerveza,Chocolate a la taza:chocolate,Cola:refresco,Cola light:refresco,Ginebra:botella,Ginger ale:botella,Licores:botella,Nestea:refresco,Refrescos:refresco,Refrescos light:refresco,Ron:botella,Sidra:botella,Té de hierbas:te,Té helado:zumo,Vino blanco:vino,Vino tinto:vino,Vodka:botella,Whisky:botella,Zumo de frutas:zumo,Zumo de manzana:zumo,Zumo de naranja:zumo'],
+  ['leche', 'Leche y queso', 'leche', 'Cacao en polvo:bote,Claras:huevo,Crema agria:yogur,Crema fresca:yogur,Embutido:jamon,Fuet:salchicha,Gorgonzola:queso,Huevos:huevo,Leche:leche,Leche de cabra:leche,Leche de soja:leche,Mantequilla:mantequilla,Margarina:mantequilla,Mascarpone:yogur,Mozzarella:queso,Queso azul:queso,Queso cheddar:queso,Queso crema:queso,Queso feta:queso,Queso para la plancha:queso,Queso parmesano:queso,Queso rallado:queso,Requesón:cuenco,Suero de leche:leche,Yogur:yogur,Yogur de cabra:yogur,Yogur de soja:yogur,Yogur griego natural:yogur'],
+  ['carne', 'Carne y pescado', 'filete', 'Anchoas:lata,Atún:pescado,Bacalao:pescado,Beicon:jamon,Carne de vaca:filete,Carne picada:filete,Cerdo:filete,Cordero:filete,Fiambres:jamon,Filete:filete,Gambas:gamba,Hamburguesa:filete,Heladitos popitos:helado,Jamón:jamon,Jamón ibérico:jamon,Langosta:gamba,Mariscos en vidrio:bote,Mejillones:gamba,Muslo de pollo:pollo,Pavo:pollo,Pechuga de pollo:pollo,Perrito caliente:salchicha,Pescado:pescado,Pollo:pollo,Queso:queso,Salami:salchicha,Salchichas:salchicha,Salmón:pescado,Sardinillas:lata,Ternera:filete'],
+  ['ingredientes', 'Ingredientes y especias', 'sal', 'Adobo:sal,Agua de coco:leche,Alcaparras:aceituna,Algas nori:hierba,Aliño para ensalada:aceite,Almendra triturada:nuez,Almendras:nuez,Anís:sal,Avellanas:nuez,Azúcar:azucar,Azúcar glasé:mezclaseca,Azúcar vainillado:mezclaseca,Bicarbonato de sodio:mezclaseca,Caldo:lata,Caldo de verduras:lata,Canela:sal,Anacardos:cacahuete,Cebolla en polvo:sal,Clavo molido:sal,Coco:naranja,Colorante para alimentos:botella,Comino:sal,Condimento para carne:sal,Cúrcuma:sal,Curry:sal,Dátiles:aceituna,Eneldo:hierba,Especias albahaca:sal,Especias ensaladas:sal,Especias pasta:sal,Especias perejil:sal,Especias pollo/carne:sal,Especias topping:sal,Frijoles:legumbre,Harina de maíz:harina,Hierbas provenzales:sal,Infusión chai:te,Infusión roibos:te,Jengibre:patata,Kétchup:aceite,Laurel:hierba,Leche de coco:leche,Lentejas:legumbre,Levadura:harina,Levadura nutricional:mezclaseca,Mantequilla de cacahuete:bote,Mostaza:bote,Nueces:nuez,Nuez moscada:nuez,Orégano:sal,Pasas:uvas,Pasta:pasta,Pasta de curry:bote,Pesto:bote,Pimentón dulce:sal,Pimienta en grano:sal,Pimienta negra:sal,Piñones:nuez,Pistachos:nuez,Puré de patatas:mezclaseca,Puré de tomate:tubo,Ras el hanout:sal,Romero:hierba,Sacarina bolsitas:azucar,Sal:sal,Sal gruesa:sal,Salsa aperitivos:lata,Salsa barbacoa:botella,Salsa de manzana:lata,Salsa de ostras:botella,Salsa de pescado:botella,Salsa india chutney:bote,Salsa para pasta:bote,Salsa picante:botella,Salsa Worcestershire:botella,Semillas de calabaza:saco,Semillas de cáñamo:saco,Semillas de girasol:saco,Sirope de arce:botella,Tomate frito:botella,Tomates en lata:lata,Tortillas:galleta,Trufas:chocolate,Vainilla Bourbon:botella,Vinagre balsámico:aceite'],
+  ['cereales', 'Cereales y pasta', 'pasta', 'Arroz basmati:cuenco,Arroz jazmín:cuenco,Arroz risotto:cuenco,Cereales desayuno:mezclaseca,Chía:saco,Cuscús:cuenco,Empanadas:croissant,Espaguetis:pasta,Espirulina:mezclaseca,Fideos:pasta,Fideos de arroz:pasta,Fusilli:pasta,Galletas de arroz:galleta,Garbanzos:legumbre,Gelatina en láminas:gelatina,Harina de avena:harina,Harina de espelta:harina,Hojaldre:papel,Lays patatas chips:saco,Legumbres:legumbre,Magdalenas sin gluten:yogur,Masa de hojaldre:papel,Masa para pizza:pizza,Muesli:cuenco,Nachos:pizza,Papel de arroz:papel,Penne:pasta,Polenta:maiz,Quinoa:cuenco,Semillas de chía:cuenco,Semillas de lino:saco,Sémola:cuenco,Tempeh:mantequilla,Tofu:mantequilla,Tortellini:pasta,Tortilla de patatas:tarta'],
+  ['aseo', 'Aseo y salud', 'jabon', 'Aceite capilar:jabon,Aceite para barba:jabon,Acondicionador:tubo,Aerosol desinfectante:spray,Agua oxigenada:botella,Algodón desmaquillador:esponja,Analgésico:pastilla,Apósitos:tirita,Bálsamo labial:tubo,Bronceador:champu,Caramelos para la tos:galleta,Cepillo de dientes:diente,Champú:champu,Colonia:champu,Compresas:papel,Crema:tubo,Crema antiséptica:tubo,Crema de afeitar:spray,Crema de manos:tubo,Crema muscular:tubo,Crema para la cara:bote,Crema post solar:champu,Curitas:tirita,Dentífrico:diente,Desmaquillador:champu,Desodorante:spray,Discos desmaquilladores:donut,Enjuague bucal:botella,Esmalte de uñas:botella,Esparadrapo:papel,Exfoliante:tubo,Gasas:tirita,Gel de ducha:jabon,Gel para el cabello:tubo,Gotas oculares:botella,Hilo dental:diente,Hojas de afeitar:chocolate,Jabón líquido manos:jabon,Laca:spray,Lágrimas hidratantes gotas:botella,Líquido para lentillas:botella,Loción corporal:champu,Máquinas de afeitar:escoba,Máscara facial:bote,Natural Mask Deliplus:tubo,Pañales:biberon,Pañuelos de papel:servilleta,Pasta dental:diente,Perfume:champu,Pomada:tubo,Pomada nasal:tubo,Preservativos:pastilla,Protector solar:champu,Quitaesmalte:botella,Regen Skin Día:champu,Repelente de insectos:spray,Retinol:botella,Sales de baño:sal,Talco:bote,Tampones:papel,Termómetro:tirita,Tiritas:tirita,Toallitas húmedas:servilleta,Vendas:papel,Vitamina D3:pastilla,Vitaminas:pastilla'],
+  ['hogar', 'Hogar', 'spray', 'Aceite:aceite,Aceite de oliva:aceite,Artículos de limpieza:spray,Bolsas basura comunidad:basura,Bolsas basura pequeñas (blancas):basura,Bolsas de basura:basura,Bolsas guarda ropa:bolsa,Bolsas para aspiradora:bolsa,Bombillas:bombilla,Comida de bebé:biberon,Destapa cañerías:detergente,Detergente de lavadora:detergente,Encendedor:vela,Escoba:escoba,Escobilla para inodoro:escoba,Esponja:esponja,Estropajo con salvauñas bajo:esponja,Estropajo metálico Nanas:esponja,Estropajo salvauñas para palo verde:esponja,Estropajo verde:esponja,Film transparente:papel,Flores:hierba,Gel:champu,Gel WC Pato:detergente,Guantes de goma:guante,Hummus:cuenco,Jabón:jabon,Jabón de ropa:detergente,KH7:spray,Lejía:detergente,Limpiacristales:spray,Limpiador de baños:spray,Limpiador multiuso:spray,Líquido lavavajillas:jabon,Lustramuebles:spray,Mini conos:helado,Nata montar:leche,Palillos:esparrago,Palo de escoba:escoba,Paños de limpieza:servilleta,Papel de aluminio:papel,Papel higiénico:papel,Papel vegetal:papel,Pastilla WC azul:tableta,Pepinillos en vinagre:bote,Pilas:pila,Plumero:escoba,Polvos activos WC:bote,Producto descalcificador:detergente,Sal de lavavajillas:sal,Salsa:botella,Salsa de soja:botella,Sérum facial:tubo,Servilletas:servilleta,Soja texturizada:saco,Sopa:cuenco,Suavizante:detergente,Tabletas para lavavajillas:tableta,Toallas de papel:papel,Toallitas anti transferencia de color:servilleta,Vasos con tapa:yogur,Velas:vela'],
+  ['mascotas', 'Productos para mascotas', 'huella', 'Alimento para peces:pescado,Alpiste:saco,Arena Kitty:saco,Arena para gatos:saco,Comida de gato:lata,Comida para perros:lata,Gelatina:gelatina,Golosinas para gatos:huella,Golosinas para perros:huella,Mousse comida Kitty:lata,Vinagre de manzana:aceite'],
+  ['propios', 'Productos propios', 'bolsa', 'Cacao:bote,Cachopos:filete,Cogollos:lechuga,Cremas tetrabrik:leche,Filtro Brita:bote,Frambuesa:fresa,Maicena:harina,Postres:yogur,Rodajas de naranja confitada:naranja,Tónico facial:champu,Vaina de vainilla:legumbre,Yogur griego:yogur']
+].map(([id, ...x]) => seccion(['m-' + id, ...x]));
+const SEC = Object.fromEntries([...SECCIONES, ...MERCADONA].map(s => [s.id, s]));
+// Lo que está en la lista y lo que se compra a menudo (de lo más reciente a lo más antiguo): «Nombre:nota»
+const MER_FALTA = 'Helado,Cachopos:12';
+const MER_HABITUAL = 'Lays patatas chips,Vinagre de manzana,Cremas tetrabrik,Regen Skin Día,Mousse comida Kitty,Frambuesa,Tabletas para lavavajillas,Jamón:salado,Fuet,Queso:cheddar en lonchas,Queso rallado,Nestea,Cola:cero,Olivas:verdes sin hueso (bolsitas),Tarta:cumpleaños,Arroz:keto,Portobelos,Espárragos,Pimiento escalibado,Pimiento,Manzanas:8,Calabacín,Brócoli:y coliflor congelado,Berenjena';
+// Sección de Mercadona para lo que solo está en el catálogo general
+const MER_DE = { fruta: 'fruta', pan: 'pan', lacteos: 'leche', carne: 'carne', pescado: 'carne', despensa: 'ingredientes', desayuno: 'aperitivos', congelados: 'congelados', bebidas: 'bebidas', hogar: 'hogar', higiene: 'aseo', familia: 'mascotas', otros: 'propios' };
 
 // ============================================================================
 // TEXTO: comparar nombres sin acentos, mayúsculas ni plurales, y entender cantidades
@@ -339,24 +381,35 @@ const llano = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const clave = t => llano(t).split(' ').map(w => w.length > 3 ? w.replace(/(es|e|s)$/, '') : w).join(' ');
 const esc = t => String(t ?? '').replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
 const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
-const CAT = new Map(); SECCIONES.forEach(s => s.prod.forEach(x => { x.k = clave(x.n); CAT.set(x.k, x); }));
+const mapa = secc => { const m = new Map(); secc.forEach(s => s.prod.forEach(x => { x.k = clave(x.n); m.set(x.k, x); })); return m; };
+const CAT = mapa(SECCIONES), CAT_MER = mapa(MERCADONA);
+// Cada lista usa el catálogo general o el de su tienda, y guarda aparte sus productos propios
+const deMer = l => l?.tienda === 'mercadona';
+const secs = l => deMer(l) ? MERCADONA : SECCIONES;
+const cat = l => deMer(l) ? CAT_MER : CAT;
+const propios = l => deMer(l) ? (l.propios ||= {}) : datos.propios;
+const alaMer = x => ({ ...x, s: 'm-' + MER_DE[x.s] });
+function producto(k, l) {
+  const x = cat(l).get(k) || propios(l)[k]; if (x) return { k, ...x };
+  return deMer(l) && CAT.has(k) ? alaMer(CAT.get(k)) : null;
+}
 
 const UNIDAD = '(?:kilos?|kg|gramos?|gr|g|litros?|l|ml|cl|paquetes?|packs?|cajas?|botes?|botellas?|latas?|bolsas?|barras?|docenas?|manojos?|bandejas?|briks?|bricks?|unidades|unidad|uds?)';
 const NUM = { un: '1', una: '1', uno: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9', diez: '10', doce: '12', medio: '½', media: '½' };
 // «2 leche», «1,5 l de leche», «leche 2 l», «dos kilos de patatas» → { n: 'Leche', d: '2 l' }
-function entiende(texto) {
+function entiende(texto, l = lista()) {
   let t = texto.replace(/\s+/g, ' ').trim().slice(0, 80);
-  if (CAT.has(clave(t))) return { n: CAT.get(clave(t)).n, d: '' };
+  const conocido = producto(clave(t), l); if (conocido) return { n: conocido.n, d: '' };
   t = t.replace(/^(\p{L}+)(?= \S)/u, w => NUM[w.toLowerCase()] || w);
   let n = t, d = '', m;
   if ((m = t.match(new RegExp(`^((?:\\d+(?:[.,]\\d+)?|½)(?:\\s?${UNIDAD}(?=\\s))?)\\s+(?:de\\s+)?(.+)$`, 'i')))) { d = m[1]; n = m[2]; }
   else if ((m = t.match(new RegExp(`^(.*\\p{L}\\S*)\\s+(\\d+(?:[.,]\\d+)?(?:\\s?${UNIDAD})?)$`, 'iu')))) { n = m[1]; d = m[2]; }
-  const x = CAT.get(clave(n));
+  const x = producto(clave(n), l);
   return { n: x ? x.n : mayus(n), d };
 }
 // Varias cosas a la vez: por comas, líneas y, si las dos partes se conocen, por «y»
 function trocea(texto) {
-  const conoce = t => CAT.has(clave(entiende(t).n));
+  const conoce = t => !!producto(clave(entiende(t).n), lista());
   return texto.split(/[\n;]|,(?!\d)/).flatMap(t => {
     t = t.trim().replace(/^y /i, '').replace(/\.$/, ''); if (!t) return [];
     const q = t.split(/ y /i);
@@ -364,25 +417,32 @@ function trocea(texto) {
   });
 }
 // Sección e icono: el producto del catálogo o el que más se le parezca («Leche de almendras» → leche)
-function ficha(n) {
-  const k = clave(n), x = CAT.get(k) || datos.propios[k];
+function ficha(n, l = lista()) {
+  const k = clave(n), x = producto(k, l);
   if (x) return { s: x.s, i: x.i };
   let mejor = null, nota = 0; // manda la primera palabra; después, el nombre más largo
-  for (const y of CAT.values()) if ((' ' + k + ' ').includes(' ' + y.k + ' ')) { const v = y.k.length + ((k + ' ').startsWith(y.k + ' ') ? 100 : 0); if (v > nota) { nota = v; mejor = y; } }
-  return mejor ? { s: mejor.s, i: mejor.i } : { s: 'otros', i: '' };
+  for (const y of [...cat(l).values(), ...(deMer(l) ? [...CAT.values()].map(alaMer) : [])]) if ((' ' + k + ' ').includes(' ' + y.k + ' ')) { const v = y.k.length + ((k + ' ').startsWith(y.k + ' ') ? 100 : 0); if (v > nota) { nota = v; mejor = y; } }
+  return mejor ? { s: mejor.s, i: mejor.i } : { s: deMer(l) ? 'm-propios' : 'otros', i: '' };
 }
 
 // ============================================================================
 // DATOS: solo en este dispositivo (localStorage)
 // lista = { id, nombre, orden:[secciones], items:[{ k, n, d, s, i, p (falta), t }] }
+// Las listas de una tienda llevan además tienda:'mercadona' y propios:{} (sus productos propios)
 // ============================================================================
 const GUARDA = 'amablecooking-datos';
 let datos = lee();
 function lee() {
   try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d && Array.isArray(d.listas)) return { propios: {}, ...d }; } catch (e) {}
-  return { v: 1, propios: {}, listas: [listaNueva('La compra')] };
+  return { v: 1, mer: 1, propios: {}, listas: [listaNueva('La compra')] };
 }
 function listaNueva(nombre) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre, orden: [], items: [] }; }
+function listaMercadona(nombre = 'Mercadona') {
+  const l = { ...listaNueva(nombre), tienda: 'mercadona', propios: {} }; let t = Date.now();
+  const mete = (txt, p) => txt.split(',').forEach(x => { const [n, d = ''] = x.split(':'), y = CAT_MER.get(clave(n)); l.items.push({ k: y.k, n: y.n, d, s: y.s, i: y.i, p, t: t-- }); });
+  mete(MER_FALTA, true); mete(MER_HABITUAL, false);
+  return l;
+}
 function guarda() {
   try { localStorage.setItem(GUARDA, JSON.stringify(datos)); }
   catch (e) { avisa('No se ha podido guardar. Puede que el navegador no tenga espacio o esté en modo privado.'); }
@@ -396,11 +456,11 @@ function cambia(hacer, mensaje) {
 addEventListener('storage', e => { if (e.key === GUARDA) { datos = lee(); if (pantalla.p === 'lista' && !lista()) { pantalla = { p: 'inicio' }; history.replaceState(pantalla, ''); } pinta(); } });
 
 let pantalla = { p: 'inicio' };
-const abiertas = new Set();
+const abiertas = new Set(['rec']); // lo que se compra a menudo sale desplegado
 const $ = id => document.getElementById(id);
 const lista = () => datos.listas.find(l => l.id === pantalla.id);
 const faltan = l => l.items.filter(x => x.p);
-const orden = l => [...new Set([...l.orden, ...SECCIONES.map(s => s.id)])].filter(id => SEC[id]);
+const orden = l => [...new Set([...l.orden, ...secs(l).map(s => s.id)])].filter(id => secs(l).includes(SEC[id]));
 
 // ============================================================================
 // PINTAR
@@ -435,7 +495,7 @@ function pliegue(id, icono, nombre, dentro) {
 function pintaLista(l) {
   const a = document.activeElement, foco = a?.dataset?.k ? [a.dataset.k, a.dataset.o] : null;
   $('titulo').textContent = l.nombre;
-  const f = faltan(l), rec = l.items.filter(x => !x.p).sort((x, y) => y.t - x.t).slice(0, 24), ord = orden(l);
+  const f = faltan(l), rec = l.items.filter(x => !x.p).sort((x, y) => y.t - x.t).slice(0, 30), ord = orden(l);
   const pend = new Map(f.map(x => [x.k, x]));
   let h = f.length ? `<p class="cuenta">${f.length === 1 ? 'Falta 1 producto' : `Faltan ${f.length} productos`}. Toca lo que ya tengas.</p>`
     : `<div class="vacia">${svg('bolsa')}<b>${rec.length ? 'Todo comprado' : 'Lista vacía'}</b>Escribe abajo lo que falta o elígelo por secciones.</div>`;
@@ -443,11 +503,13 @@ function pintaLista(l) {
     const g = f.filter(x => x.s === s).sort((x, y) => x.n.localeCompare(y.n, 'es'));
     if (g.length) h += `<h2 class="sec">${SEC[s].nombre}</h2><div class="rejilla">${g.map(x => tarjeta(x, true, 'l')).join('')}</div>`;
   });
-  if (rec.length) h += `<h2 class="gr">Comprado hace poco</h2>${pliegue('rec', 'bolsa', 'Volver a añadir', () => rec.map(x => tarjeta({ ...x, d: '' }, false, 'r')).join(''))}`;
+  if (rec.length) h += `<h2 class="gr">Lo que sueles comprar</h2>${pliegue('rec', 'bolsa', 'Volver a añadir', () => rec.map(x => tarjeta(x, false, 'r')).join(''))}`;
   h += '<h2 class="gr">Añadir por secciones</h2>';
+  // Cada producto sale en la sección donde esta lista lo tiene, aunque se haya cambiado de sitio
+  const sitio = new Map(l.items.map(x => [x.k, x])), lugar = x => ord.includes(sitio.get(x.k)?.s) ? sitio.get(x.k).s : x.s;
+  const catalogo = [...cat(l).values(), ...Object.entries(propios(l)).filter(([k]) => !cat(l).has(k)).map(([k, x]) => ({ k, ...x }))];
   ord.forEach(s => {
-    const propios = Object.entries(datos.propios).filter(([, x]) => x.s === s).map(([k, x]) => ({ k, ...x }));
-    const todo = [...SEC[s].prod, ...propios].sort((x, y) => x.n.localeCompare(y.n, 'es'));
+    const todo = catalogo.filter(x => lugar(x) === s).sort((x, y) => x.n.localeCompare(y.n, 'es'));
     if (todo.length) h += pliegue(s, SEC[s].icono, SEC[s].nombre, () => todo.map(x => tarjeta({ ...x, d: pend.get(x.k)?.d }, pend.has(x.k), 'c')).join(''));
   });
   $('cuerpo').innerHTML = h;
@@ -458,22 +520,23 @@ function pintaLista(l) {
 // ============================================================================
 // AÑADIR, COMPRAR Y EDITAR
 // ============================================================================
+const esCantidad = d => /^[\d½]/.test(d); // «12» o «1 kg»; en cambio «sin azúcar» es una nota
 function pon(l, n, d) { // devuelve true si ya estaba pendiente
   const k = clave(n); let x = l.items.find(y => y.k === k);
   const ya = !!x?.p;
-  if (!x) { x = { k, n, d: '', ...ficha(n) }; l.items.push(x); if (!CAT.has(k) && !datos.propios[k]) datos.propios[k] = { n, s: x.s, i: x.i }; }
-  if (d || !ya) x.d = d || '';
+  if (!x) { x = { k, n, d: '', ...ficha(n, l) }; l.items.push(x); if (!cat(l).has(k) && !propios(l)[k]) propios(l)[k] = { n, s: x.s, i: x.i }; }
+  if (d) x.d = d; else if (!ya && esCantidad(x.d)) x.d = ''; // la nota se conserva; la cantidad, no
   x.p = true; x.t = Date.now();
   return ya;
 }
 function quitaPend(l, k) {
   const x = l.items.find(y => y.k === k); if (!x) return;
   x.p = false; x.t = Date.now();
-  const viejos = l.items.filter(y => !y.p).sort((a, b) => b.t - a.t).slice(60);
+  const viejos = l.items.filter(y => !y.p).sort((a, b) => b.t - a.t).slice(200);
   l.items = l.items.filter(y => !viejos.includes(y));
 }
 function anade(texto) {
-  const l = lista(), cosas = trocea(texto).map(entiende).filter(x => clave(x.n)); if (!l || !cosas.length) return;
+  const l = lista(), cosas = trocea(texto).map(t => entiende(t, l)).filter(x => clave(x.n)); if (!l || !cosas.length) return;
   let ya = 0;
   cambia(() => cosas.forEach(x => { if (pon(l, x.n, x.d)) ya++; }));
   if (cosas.length === 1) avisa(ya ? (cosas[0].d ? `${cosas[0].n}: ahora ${cosas[0].d}.` : `${cosas[0].n} ya estaba en la lista.`) : `${cosas[0].n}: en la lista.`);
@@ -486,8 +549,9 @@ function sugiere() {
   const l = lista(), caja = $('sug'), txt = $('campo').value; let r = [];
   const { n, d } = entiende(txt.split(',').pop()), q = llano(n);
   if (l && q.length > 1) {
-    const todos = [...CAT.values(), ...Object.entries(datos.propios).map(([k, x]) => ({ k, ...x }))];
-    r = todos.map(x => { const y = llano(x.n); return [y.startsWith(q) ? 0 : y.includes(' ' + q) ? 1 : 9, x]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length).slice(0, 8).map(x => x[1]);
+    const usado = new Set(l.items.map(x => x.k)), m = new Map([...(deMer(l) ? CAT : []), ...cat(l), ...Object.entries(propios(l)).map(([k, x]) => [k, { k, ...x }])]);
+    const todos = [...m.values()];
+    r = todos.map(x => { const y = llano(x.n); return [y.startsWith(q) ? 0 : y.includes(' ' + q) ? 1 : 9, x]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || usado.has(b[1].k) - usado.has(a[1].k) || a[1].n.length - b[1].n.length).slice(0, 8).map(x => x[1]);
   }
   caja.hidden = !r.length;
   caja.innerHTML = r.map(x => `<button type="button" class="${l.items.some(y => y.k === x.k && y.p) ? 'pend' : ''}" data-n="${esc(x.n)}" data-d="${esc(d)}">${svg(x.i)}${esc(x.n)}</button>`).join('');
@@ -505,13 +569,13 @@ $('cuerpo').addEventListener('click', e => {
   if (ed) return hojaProducto(ed.dataset.edita);
   if (pl) { const id = pl.dataset.pliega; abiertas.has(id) ? abiertas.delete(id) : abiertas.add(id); pinta(); return document.querySelector(`[data-pliega="${id}"]`)?.focus({ preventScroll: true }); }
   if (!b) return;
-  const k = b.dataset.k, x = l.items.find(y => y.k === k) || CAT.get(k) || { k, ...datos.propios[k] };
+  const k = b.dataset.k, x = l.items.find(y => y.k === k) || producto(k, l);
   if (x.p) cambia(() => quitaPend(l, k), `${x.n}: comprado.`);
-  else cambia(() => pon(l, x.n, ''), `${x.n}: en la lista.`);
+  else cambia(() => pon(l, x.n, b.dataset.o === 'r' ? x.d : ''), `${x.n}: en la lista.`);
 });
-// Mantener el dedo sobre un producto pendiente también lo edita
+// Mantener el dedo sobre un producto pendiente o habitual lo edita
 $('cuerpo').addEventListener('pointerdown', e => {
-  fueLargo = false; const b = e.target.closest('.ficha.pend .toca'); if (!b) return;
+  fueLargo = false; const b = e.target.closest('.ficha.pend .toca,.toca[data-o=r]'); if (!b) return;
   clearTimeout(largo); largo = setTimeout(() => { fueLargo = true; hojaProducto(b.dataset.k); }, 550);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('cuerpo').addEventListener(t, () => clearTimeout(largo)));
@@ -537,7 +601,7 @@ function dictar() {
 // ============================================================================
 let hoja = false, trasCerrar = null, volvioDe = null, yInicio = 0;
 try { history.replaceState(pantalla, ''); history.scrollRestoration = 'manual'; } catch (e) {}
-function abreLista(id) { yInicio = scrollY; pantalla = { p: 'lista', id }; history.pushState(pantalla, ''); abiertas.clear(); $('campo').value = ''; pinta(); scrollTo(0, 0); }
+function abreLista(id) { yInicio = scrollY; pantalla = { p: 'lista', id }; history.pushState(pantalla, ''); abiertas.clear(); abiertas.add('rec'); $('campo').value = ''; pinta(); scrollTo(0, 0); }
 addEventListener('popstate', e => {
   if (hoja) { $('hojas').innerHTML = ''; hoja = false; document.body.style.overflow = ''; const f = trasCerrar; trasCerrar = null; if (volvioDe?.isConnected) volvioDe.focus({ preventScroll: true }); if (f) f(); return; }
   if (reco) reco.abort();
@@ -570,27 +634,29 @@ function hojaProducto(k) {
   abreHoja(x.n, `<form id="fp"><label for="pd">Cantidad o nota</label><input id="pd" maxlength="60" value="${esc(x.d)}" placeholder="Ej.: 2 paquetes, sin azúcar" autocomplete="off">
     <div class="chips">${['1', '2', '3', '6', '500 g', '1 kg', '1 l'].map(t => `<button type="button" onclick="pd.value='${t}'">${t}</button>`).join('')}</div>
     <label for="pn">Nombre</label><input id="pn" maxlength="60" value="${esc(x.n)}" autocomplete="off">
-    <label for="ps">Sección</label><select id="ps">${SECCIONES.map(s => `<option value="${s.id}" ${s.id === x.s ? 'selected' : ''}>${s.nombre}</option>`).join('')}</select>
-    <button class="b1" type="submit">Guardar</button><button class="b2" type="button" id="pq">Quitar de la lista</button></form>`);
+    <label for="ps">Sección</label><select id="ps">${orden(lista()).map(s => SEC[s]).map(s => `<option value="${s.id}" ${s.id === x.s ? 'selected' : ''}>${s.nombre}</option>`).join('')}</select>
+    <button class="b1" type="submit">Guardar</button>${x.p ? '<button class="b2" type="button" id="pq">Quitar de la lista</button>' : ''}<button class="b2" type="button" id="pb">Borrar de mis habituales</button></form>`);
   $('fp').onsubmit = e => {
     e.preventDefault(); const l = lista(), n = $('pn').value.trim() || x.n, d = $('pd').value.trim(), s = $('ps').value, k2 = clave(n);
     if (k2 !== k && l.items.some(y => y.k === k2 && y.p)) return avisa(`${n} ya está en la lista.`);
     cierraHoja(() => cambia(() => {
-      if (k2 !== k) { l.items = l.items.filter(y => y.k !== k2); x.i = ficha(n).i; }
+      if (k2 !== k) { l.items = l.items.filter(y => y.k !== k2); x.i = ficha(n, l).i; }
       Object.assign(x, { k: k2, n, d, s });
-      if (!CAT.has(k2)) { if (k2 !== k) delete datos.propios[k]; datos.propios[k2] = { n, s, i: x.i }; }
+      if (k2 !== k) delete propios(l)[k];
+      if (!cat(l).has(k2)) propios(l)[k2] = { n, s, i: x.i };
     }));
   };
-  // Quitar un producto propio lo borra también del catálogo, si no está en otra lista
-  $('pq').onclick = () => cierraHoja(() => cambia(() => { const l = lista(); l.items = l.items.filter(y => y.k !== k); if (!datos.listas.some(o => o.items.some(y => y.k === k))) delete datos.propios[k]; }, `${x.n}: quitado.`));
+  // Quitar lo deja entre los habituales; borrar lo olvida (y, si era propio y no está en otra lista, sale del catálogo)
+  if (x.p) $('pq').onclick = () => cierraHoja(() => cambia(() => quitaPend(lista(), k), `${x.n}: quitado de la lista.`));
+  $('pb').onclick = () => cierraHoja(() => cambia(() => { const l = lista(); l.items = l.items.filter(y => y.k !== k); if (deMer(l) || !datos.listas.some(o => !deMer(o) && o.items.some(y => y.k === k))) delete propios(l)[k]; }, `${x.n}: borrado.`));
 }
 function hojaNombre(l) {
   abreHoja(l ? 'Cambiar el nombre' : 'Nueva lista', `<form id="fn"><label for="nn">Nombre de la lista</label><input id="nn" maxlength="40" value="${esc(l?.nombre)}" placeholder="Ej.: Frutería" autocomplete="off">
-    ${l ? '' : `<div class="chips">${['Supermercado', 'Frutería', 'Farmacia', 'Casa'].map(t => `<button type="button" onclick="nn.value='${t}'">${t}</button>`).join('')}</div>`}<button class="b1" type="submit">${l ? 'Guardar' : 'Crear lista'}</button></form>`);
+    ${l ? '' : `<div class="chips">${['Mercadona', 'Supermercado', 'Frutería', 'Farmacia', 'Casa'].map(t => `<button type="button" onclick="nn.value='${t}'">${t}</button>`).join('')}</div>`}<button class="b1" type="submit">${l ? 'Guardar' : 'Crear lista'}</button></form>`);
   $('nn').focus();
   $('fn').onsubmit = e => {
     e.preventDefault(); const n = $('nn').value.trim(); if (!n) return avisa('Escribe un nombre.');
-    cierraHoja(() => { if (l) return cambia(() => { lista().nombre = n; }); const x = listaNueva(n); cambia(() => datos.listas.push(x)); abreLista(x.id); });
+    cierraHoja(() => { if (l) return cambia(() => { lista().nombre = n; }); const x = clave(n) === 'mercadona' ? listaMercadona(n) : listaNueva(n); cambia(() => datos.listas.push(x)); abreLista(x.id); });
   };
 }
 function hojaOpciones() {
@@ -630,7 +696,8 @@ function abrirMenu() {
     <details><summary>Cómo funciona</summary>
       <p>Escribe abajo lo que falta y pulsa +. Puedes poner la cantidad («2 leche», «1 kg de patatas») y varias cosas separadas por comas.</p>
       <p>Toca un producto cuando ya lo tengas. Si te equivocas, pulsa Deshacer.</p>
-      <p>Con el lápiz cambias la cantidad, el nombre o la sección.</p>
+      <p>Lo que sacas de la lista queda arriba, en «Lo que sueles comprar», para volver a pedirlo con un toque.</p>
+      <p>Con el lápiz cambias la cantidad, el nombre o la sección. En los habituales, mantén el dedo encima.</p>
       <p>En los tres puntos de cada lista puedes enviarla, ordenar las secciones o borrarla.</p>
       <p>Tus listas se guardan solo en este dispositivo. Si borras los datos del navegador, se borran.</p></details>
     <div class="rotulo">Tema</div><div class="tres" id="tema">${[['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<button type="button" data-t="${v}" aria-pressed="${v === t}" onclick="ponTema('${v}')">${n}</button>`).join('')}</div>
@@ -687,6 +754,8 @@ async function actualizarYa() {
   catch (e) { t.textContent = 'No hay conexión. Prueba otra vez.'; }
 }
 
+// A quien ya usaba la app se le crea una vez la lista Mercadona. Después (o si es nuevo) está en «Nueva lista»
+if (!datos.mer) { datos.mer = 1; if (!datos.listas.some(deMer)) datos.listas.unshift(listaMercadona()); }
 guarda(); pinta();
 navigator.storage?.persist?.().catch(() => {});
 </script>

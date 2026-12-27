@@ -6,6 +6,7 @@ Lista de la compra, y más adelante recetas. App web de la familia **Amable** ·
 - **Datos:** solo en el dispositivo, en `localStorage` (`amablecooking-datos`).
 - **Iconos:** dibujados para esta app (constante `ICO`).
 - **Catálogo:** constante `SECCIONES`, con cada producto escrito como `Nombre:icono`.
+- **Lista Mercadona:** constante `MERCADONA` (secciones en el orden de la tienda), `MER_FALTA` y `MER_HABITUAL` (lo que se compra a menudo). A quien ya usaba la app se le crea sola una vez; en un dispositivo nuevo, «Nueva lista» → «Mercadona».
 - **Versión:** al publicar un cambio se sube en tres sitios: `VERSION` (index.html), `CACHE` (sw.js) y `version.txt`.
 
 Las capturas de referencia de la carpeta local **no se suben al repositorio**.
