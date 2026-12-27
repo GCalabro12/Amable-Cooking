@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Amable Cooking · Compra y recetas</title>
 <meta name="description" content="Tu lista de la compra y tus recetas, a mano. App de la familia Amable, by Práctica Integral.">
 <meta name="theme-color" content="#FBE4D3">
@@ -93,7 +93,6 @@ html.oscuro .pi-seal::before{background-color:#fff}
 .ficha .toca:active{transform:scale(.96)}
 .ficha svg.linea{width:42px;height:42px}
 .dib{display:block;width:84px;max-width:100%;height:58px;background:currentColor;-webkit-mask:var(--d) center/contain no-repeat;mask:var(--d) center/contain no-repeat}
-.sug .dib{width:32px;height:28px}
 .ficha .letra{font:600 34px/42px var(--serif)}
 .ficha b{font-size:14px;line-height:17px;font-weight:650;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ficha small{font-size:13px;line-height:16px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -121,11 +120,8 @@ h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
 .caja button.oyendo{color:#fff;background:var(--tomate);border-radius:13px}
 .mas{width:50px;height:50px;border-radius:14px;background:var(--tomate);color:#fff;display:grid;place-items:center;flex:none}
 .mas svg{width:26px;height:26px;stroke-width:2.6}
-.sug{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
-.sug::-webkit-scrollbar{display:none}
-.sug button{display:flex;align-items:center;gap:6px;white-space:nowrap;height:42px;padding:0 14px 0 10px;border-radius:99px;background:var(--oliva);color:#fff;font-size:15px;font-weight:600;flex:none}
-.sug button.pend{background:var(--tomate)}
-.sug svg{width:24px;height:24px}
+.sug{overflow-y:auto;overscroll-behavior:contain;padding:0 0 10px;max-height:246px}
+.sug .toca{min-height:104px}
 
 /* Recetas */
 h2.zona{font:600 20px/28px var(--serif);margin:0 0 10px}
@@ -262,7 +258,8 @@ a.b1{display:flex;align-items:center;justify-content:center;text-decoration:none
     <div class="sug" id="sug" hidden></div>
     <form id="form" autocomplete="off">
       <div class="caja">
-        <input id="campo" type="text" enterkeyhint="done" autocapitalize="sentences" maxlength="200" placeholder="¿Qué falta? Ej.: 2 leche" aria-label="Producto que falta">
+        <input id="campo" type="text" enterkeyhint="done" autocapitalize="sentences" maxlength="200" placeholder="Necesito…" aria-label="Necesito">
+        <button type="button" id="limpia" aria-label="Borrar lo escrito" hidden><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button type="button" id="micro" onclick="dictar()" aria-label="Dictar" hidden><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 11v1a7 7 0 0 1-14 0v-1M12 19v3"/></svg></button>
       </div>
       <button class="mas" type="submit" aria-label="Añadir a la lista"><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -297,7 +294,7 @@ a.b1{display:flex;align-items:center;justify-content:center;text-decoration:none
 <div id="avisos" aria-live="polite"></div>
 
 <script>
-const VERSION = 'v1.07'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+const VERSION = 'v1.08'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
 
 // ============================================================================
 // ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
@@ -538,7 +535,14 @@ const orden = l => [...new Set([...l.orden, ...secs(l).map(s => s.id)])].filter(
 // ============================================================================
 const svg = (i, cl = '') => `<svg class="linea ${cl}" viewBox="0 0 48 48" aria-hidden="true"><path d="${ICO[i] || ICO.bolsa}"/></svg>`;
 // Dibujo de un producto: el que haya cargado el usuario, el icono propio o la inicial
-const dibujo = (k, i, n) => MIS[k] ? `<span class="dib" style="--d:url(${dibURL(k)})" aria-hidden="true"></span>` : i ? svg(i) : `<span class="letra" aria-hidden="true">${esc([...n][0])}</span>`;
+// Sin dibujo propio se usa el del producto que más se le parezca («Arroz sushi» → arroz)
+let PAR = {};
+function conDibujo(k) {
+  if (MIS[k]) return k; if (k in PAR) return PAR[k];
+  const t = ' ' + k + ' ', peso = y => y.length + (t.startsWith(' ' + y + ' ') ? 100 : 0);
+  return PAR[k] = Object.keys(MIS).filter(y => t.includes(' ' + y + ' ')).sort((a, b) => peso(b) - peso(a))[0] || '';
+}
+const dibujo = (k, i, n) => (k = conDibujo(k)) ? `<span class="dib" style="--d:url(${dibURL(k)})" aria-hidden="true"></span>` : i ? svg(i) : `<span class="letra" aria-hidden="true">${esc([...n][0])}</span>`;
 const mini = d => `<svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const M = {
   lapiz: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', equis: 'M6 6l12 12M18 6L6 18', mas: 'M12 5v14M5 12h14',
@@ -620,17 +624,32 @@ function anade(texto) {
 $('form').addEventListener('submit', e => { e.preventDefault(); const c = $('campo'); if (!c.value.trim()) return c.focus(); const t = c.value; c.value = ''; anade(t); c.focus(); });
 $('campo').addEventListener('input', () => { $('avisos').innerHTML = ''; sugiere(); }); // el aviso no tapa las sugerencias
 
+// Propuestas mientras se escribe: lo que empieza así, lo que lo contiene y, con varias palabras, lo que comparte alguna.
+// Lo escrito sale también como tarjeta propia si no existe tal cual («Arroz sushi»)
 function sugiere() {
-  const l = lista(), caja = $('sug'), txt = $('campo').value; let r = [];
-  const { n, d } = entiende(txt.split(',').pop()), q = llano(n);
+  const l = lista(), caja = $('sug'), txt = $('campo').value, { n, d } = entiende(txt.split(',').pop()), q = llano(n); let r = [];
+  $('limpia').hidden = !txt; $('micro').hidden = !Reco || !!txt;
   if (l && q.length > 1) {
-    const usado = new Set(l.items.map(x => x.k)), m = new Map([...(deMer(l) ? CAT : []), ...cat(l), ...Object.entries(propios(l)).map(([k, x]) => [k, { k, ...x }])]);
-    const todos = [...m.values()];
-    r = todos.map(x => { const y = llano(x.n); return [y.startsWith(q) ? 0 : y.includes(' ' + q) ? 1 : 9, x]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || usado.has(b[1].k) - usado.has(a[1].k) || a[1].n.length - b[1].n.length).slice(0, 8).map(x => x[1]);
+    const mios = new Map(l.items.map(x => [x.k, x])), pal = q.split(' ').filter(w => w.length > 2 && !/^(con|sin|del|las|los|para|por)$/.test(w));
+    const todos = [...new Map([...(deMer(l) ? CAT : []), ...cat(l), ...Object.entries(propios(l)).map(([k, x]) => [k, { k, ...x }])]).values()];
+    const nota = x => { const y = llano(x.n); return y.startsWith(q) ? 0 : y.includes(' ' + q) ? 1 : q.length > 2 && y.includes(q) ? 2 : pal.length > 1 && pal.some(w => (' ' + y).includes(' ' + w)) ? 3 : 9; };
+    r = todos.map(x => [nota(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || mios.has(b[1].k) - mios.has(a[1].k) || a[1].n.length - b[1].n.length).slice(0, 12);
+    if (!todos.some(x => x.k === clave(n)) && !r.some(x => !x[0])) { const propia = [0, { k: clave(n), n, i: ficha(n, l).i }]; r.some(x => x[0] < 3) ? r.push(propia) : r.unshift(propia); }
+    r = r.map(([, x]) => { const y = mios.get(x.k); return { ...x, p: y?.p, d: d || (y && (y.p || !esCantidad(y.d)) ? y.d : '') }; });
   }
-  caja.hidden = !r.length;
-  caja.innerHTML = r.map(x => `<button type="button" class="${l.items.some(y => y.k === x.k && y.p) ? 'pend' : ''}" data-n="${esc(x.n)}" data-d="${esc(d)}">${MIS[x.k] ? dibujo(x.k) : svg(x.i)}${esc(x.n)}</button>`).join('');
+  caja.hidden = !r.length; altoBarra();
+  caja.innerHTML = r.length ? `<div class="rejilla">${r.map(x => `<div class="ficha ${x.p ? 'pend' : ''}"><button type="button" class="toca" data-n="${esc(x.n)}" data-d="${esc(d)}" aria-label="${esc(x.n + (x.d ? ', ' + x.d : '') + (x.p ? '. Ya está en la lista' : '. Añadir a la lista'))}">${dibujo(x.k, x.i, x.n)}<b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</button></div>`).join('')}</div>` : '';
+  caja.scrollTop = 0;
 }
+$('limpia').addEventListener('click', () => { $('campo').value = ''; sugiere(); $('campo').focus(); });
+// La barra de escribir va siempre encima del teclado, también al mover la página.
+// Donde el navegador no encoge la página al salir el teclado, se sube a mano
+function altoBarra() {
+  const v = window.visualViewport, zoom = v && v.scale > 1.01, tapa = v && !zoom ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0;
+  document.querySelector('.anadir').style.transform = tapa > 1 ? `translateY(${-tapa}px)` : '';
+  $('sug').style.maxHeight = Math.max(112, Math.min(246, (v && !zoom ? v.height : innerHeight) - 190)) + 'px';
+}
+['resize', 'scroll'].forEach(e => window.visualViewport?.addEventListener(e, altoBarra));
 $('sug').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const c = $('campo'), antes = c.value.split(',').slice(0, -1).join(','); c.value = '';
@@ -803,7 +822,7 @@ function almacen(modo, hacer) {
 function dibURL(k) {
   return URLS[k] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(MIS[k]), x => x.charCodeAt(0))], { type: 'image/webp' }));
 }
-function ponImagenes(img) { Object.values(URLS).forEach(u => URL.revokeObjectURL(u)); URLS = {}; MIS = Object.assign(Object.create(null), img); pinta(); }
+function ponImagenes(img) { Object.values(URLS).forEach(u => URL.revokeObjectURL(u)); URLS = {}; PAR = {}; MIS = Object.assign(Object.create(null), img); pinta(); }
 function leeImagenes(txt) {
   const d = JSON.parse(txt); if (d.app !== 'amablecooking' || d.tipo !== 'imagenes') throw 0;
   const img = Object.fromEntries(Object.entries(d.img).filter(([, v]) => typeof v === 'string' && /^UklGR[\w+/]+=*$/.test(v) && v.length % 4 === 0));
@@ -812,10 +831,10 @@ function leeImagenes(txt) {
 }
 async function guardaImagenes(img) {
   try { await almacen('readwrite', s => s.put(img, 'imagenes')); }
-  catch (e) { return avisa('No se han podido guardar las imágenes. Puede que falte espacio.'); }
+  catch (e) { avisa('No se han podido guardar las imágenes. Puede que falte espacio.'); return false; }
   navigator.storage?.persist?.().catch(() => {});
   if (datos.sinImg) { delete datos.sinImg; guarda(); }
-  ponImagenes(img); avisa(`${Object.keys(img).length} imágenes cargadas.`);
+  ponImagenes(img); avisa(`${Object.keys(img).length} imágenes cargadas.`); return true;
 }
 const NUBE = 'https://amable-cooking-api.proud-hill-016b.workers.dev/', CLAVE_IMG = 'amablecooking-imagenes-clave';
 const claveImg = v => { try { return v === undefined ? localStorage.getItem(CLAVE_IMG) : v ? localStorage.setItem(CLAVE_IMG, v) : localStorage.removeItem(CLAVE_IMG); } catch (e) {} };
@@ -839,13 +858,41 @@ function enlaceImagenes() {
 async function traeTodo(k) { await traeRecetas(k); if (claveImg()) await traeImagenes(k); }
 addEventListener('hashchange', () => { if (enlaceImagenes()) traeTodo(claveImg()); });
 // En la app instalada no hay barra de direcciones: aquí se pega el enlace
+// Vale el enlace solo, el texto entero de la nota o la clave suelta (32 caracteres)
+function claveDe(t) {
+  t = t.trim(); try { t = decodeURIComponent(t); } catch (e) {}
+  return (t.match(/#imagenes=([\w-]{32})/) || t.match(/^([\w-]{32})$/) || [])[1];
+}
 function hojaEnlace() {
-  abreHoja('Mi enlace privado', '<form id="fe"><p style="margin:0 0 8px;color:var(--suave)">Trae tus dibujos y tus recetas a este dispositivo. Solo hace falta una vez.</p><label for="en">Pega aquí el enlace</label><input id="en" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"><button class="b1" type="submit">Traer mis cosas</button></form>');
-  $('fe').onsubmit = e => {
-    e.preventDefault(); const k = ($('en').value.trim().match(/(?:^|#imagenes=)([\w-]{20,80})$/) || [])[1];
-    if (!k) return avisa('Ese no es tu enlace privado. Cópialo entero.');
-    cierraHoja(() => { claveImg(k); traeTodo(k); });
+  abreHoja('Mi enlace privado', '<form id="fe"><p style="margin:0 0 8px;color:var(--suave)">Trae tus dibujos y tus recetas a este dispositivo. Solo hace falta una vez.</p><label for="en">Pega aquí el enlace</label><input id="en" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"><button class="b2" type="button" id="ep">Pegar lo que he copiado</button><p id="ee" role="status" style="margin:12px 0;font-weight:700"></p><button class="b1" type="submit" id="eb">Traer mis cosas</button></form>');
+  const di = t => { const e = $('ee'); if (e) e.textContent = t; };
+  $('ep').onclick = async () => {
+    try { $('en').value = await navigator.clipboard.readText(); di($('en').value ? 'Pegado. Ahora pulsa «Traer mis cosas».' : 'No hay nada copiado.'); }
+    catch (e) { di('El navegador no me deja pegarlo. Mantén el dedo en el recuadro y elige Pegar.'); }
   };
+  $('fe').onsubmit = async e => {
+    e.preventDefault(); const t = $('en').value, k = claveDe(t), b = $('eb');
+    if (!t.trim()) return di('El recuadro está vacío. Pega primero el enlace.');
+    if (!k) return di(/(drive|docs)\.google\./.test(t) ? 'Ese es el enlace del archivo de Drive. Abre el archivo y copia lo que hay escrito dentro.' : /#imagenes=/.test(t) ? 'El enlace está cortado. Cópialo entero, hasta el final.' : 'Ese no es tu enlace privado. Tiene que llevar «#imagenes=» hacia el final.');
+    b.disabled = true;
+    try { await traeConEstado(k, di); b.textContent = 'Ver mis recetas'; b.type = 'button'; b.onclick = () => cierraHoja(() => { if (pantalla.p !== 'recetas') ve({ p: 'recetas' }); }); $('ep').remove(); }
+    catch (x) { di(typeof x === 'string' ? x : 'Ha llegado algo que no entiendo. Prueba otra vez.'); }
+    b.disabled = false;
+  };
+}
+// Lo mismo que traeTodo, pero dejando escrito en la hoja qué ha pasado
+async function traeConEstado(k, di) {
+  const pide = async c => {
+    let q, x; try { q = await fetch(NUBE + c, { headers: { Authorization: 'Bearer ' + k }, cache: 'no-store' }); x = await q.text(); }
+    catch (e) { throw 'No llego a tu nube. Mira si hay internet. Si usas Brave, toca el león y baja los escudos en esta web.'; }
+    if (q.status === 401) throw 'La clave de ese enlace no vale. Cópialo otra vez, entero.';
+    if (!q.ok) throw `Tu nube ha dado el error ${q.status}. Prueba dentro de un rato.`;
+    return x;
+  };
+  di('Trayendo tus recetas…'); importaRecetas(JSON.parse(await pide('recetas'))); claveImg(k);
+  di('Recetas listas. Trayendo tus dibujos…');
+  if (!await guardaImagenes(leeImagenes(await pide('imagenes')))) throw 'Las recetas ya están. Los dibujos no caben: falta espacio en el móvil.';
+  di(`Listo: ${plural(datos.recetas.length, 'receta', 'recetas')} y ${plural(Object.keys(MIS).length, 'dibujo', 'dibujos')}.`);
 }
 function cargaImagenes() {
   const f = document.createElement('input'); f.type = 'file'; f.id = 'archivo'; f.hidden = true; // sin filtro: Drive a veces oculta los .json
@@ -1040,7 +1087,7 @@ function abrirMenu() {
     <details><summary>Cómo funciona</summary>
       <p>En «Mis recetas» guardas recetas por colecciones. Dentro de cada una cambias las raciones y mandas los ingredientes a la lista de la compra.</p>
       <p>Al abrir la app vuelves a la última pantalla que dejaste.</p>
-      <p>Escribe abajo lo que falta y pulsa +. Puedes poner la cantidad («2 leche», «1 kg de patatas») y varias cosas separadas por comas.</p>
+      <p>Escribe abajo lo que necesitas: van saliendo propuestas y tocas la que quieras. También puedes escribirlo entero y pulsar +. Puedes poner la cantidad («2 leche», «1 kg de patatas») y varias cosas separadas por comas.</p>
       <p>Toca un producto cuando ya lo tengas. Si te equivocas, pulsa Deshacer.</p>
       <p>Lo que sacas de la lista queda arriba, en «Lo que sueles comprar», para volver a pedirlo con un toque.</p>
       <p>Con el lápiz cambias la cantidad, el nombre o la sección. En los habituales, mantén el dedo encima.</p>
