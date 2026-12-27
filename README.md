@@ -1,9 +1,11 @@
 # Amable Cooking
 
-Lista de la compra, y más adelante recetas. App web de la familia **Amable** · by Práctica Integral with Grow Panel.
+Lista de la compra y recetas. App web de la familia **Amable** · by Práctica Integral with Grow Panel.
 
 - **Un solo archivo:** `index.html` (HTML, CSS y JavaScript, sin librerías). Funciona sin conexión con `sw.js`.
-- **Datos:** solo en el dispositivo, en `localStorage` (`amablecooking-datos`).
+- **Datos:** solo en el dispositivo, en `localStorage` (`amablecooking-datos`). Las fotos propias de las recetas, en IndexedDB.
+- **Recetas:** colecciones, raciones que recalculan cantidades, ingredientes a la lista de la compra, crear, cambiar y borrar. Las recetas del usuario **no están en el código ni en el repositorio**: llegan de su Worker (`/recetas`) con la misma clave que las imágenes. Al traerlas solo se añaden las que faltan; no se pisan cambios ni vuelven las borradas.
+- **Última pantalla:** `amablecooking-pantalla` guarda dónde se dejó la app y se vuelve ahí al abrirla, con el inicio detrás del botón atrás.
 - **Iconos:** dibujados para esta app (constante `ICO`).
 - **Imágenes del usuario:** ☰ → «Cargar mis imágenes» lee un archivo del usuario (`{app, tipo:'imagenes', img:{clave: webp en base64}}`) y lo guarda solo en el dispositivo (IndexedDB). El archivo **no se sube al repositorio**. También llegan con un enlace privado (`#imagenes=clave`), que las pide al Worker `amable-cooking-api` de Cloudflare; la clave **nunca va en el código**.
 - **Catálogo:** constante `SECCIONES`, con cada producto escrito como `Nombre:icono`.
@@ -14,5 +16,4 @@ Las capturas de referencia de la carpeta local **no se suben al repositorio**.
 
 ## Pendiente
 
-- Recetas que pasan sus ingredientes a la lista.
 - Lista compartida en directo con otra persona (necesita servidor y cuenta).
