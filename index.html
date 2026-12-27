@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amable Cooking · Lista de la compra</title>
+<meta name="description" content="Tu lista de la compra, sencilla y a mano. App de la familia Amable, by Práctica Integral.">
+<meta name="theme-color" content="#F7F3EA">
+<script>
+// Tema: se pone antes de pintar nada, para que no haya un destello claro
+function aplicaTema() {
+  let t = 'auto'; try { t = localStorage.getItem('amablecooking-tema') || 'auto'; } catch (e) {}
+  const o = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('oscuro', o);
+  document.querySelector('meta[name="theme-color"]').content = o ? '#1E1B18' : '#F7F3EA';
+}
+aplicaTema(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicaTema);
+</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Amable Cooking">
+<style>
+:root{--fondo:#F7F3EA;--carta:#FFFDF8;--raya:#E3D9C6;--tinta:#2B2622;--suave:#6B625A;--marca:#A93C28;--tomate:#BF4630;--oliva:#55713F;--boton:#493A23;--icono:#725A38;--sombra:rgba(43,38,34,.12);--serif:Lora,Georgia,'Times New Roman',serif}
+html.oscuro{--fondo:#1E1B18;--carta:#2A2622;--raya:#453F38;--tinta:#EFE8DC;--suave:#B9B1A7;--marca:#EE9780;--tomate:#B5442F;--oliva:#4C6638;--boton:#6B5535;--icono:#CDB48D;--sombra:rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #E9B04A;outline-offset:2px}
+svg{display:block}
+.linea{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.ancho{max-width:46rem;margin:0 auto;padding:0 14px}
+
+/* Bienvenida */
+.splash{position:fixed;inset:0;z-index:80;background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s;cursor:pointer}
+.splash.fuera{opacity:0;pointer-events:none}
+.splash .logo{width:128px;height:128px;margin-bottom:4px}
+.marca{font-family:var(--serif);font-size:34px;line-height:40px;font-weight:500;margin:0}
+.marca b{font-weight:600;color:var(--marca)}
+.splash p{margin:-8px 0 0;color:var(--suave)}
+.splash-ver{position:absolute;right:16px;bottom:14px;font-size:13px;font-weight:600;color:var(--suave)}
+
+/* Sellos (código de Grow PANEL/SELLO.md) */
+.sellos{display:flex;justify-content:center;gap:clamp(5px,1.8vw,8px)}
+.pi-seal,.gp-seal{display:inline-flex;align-items:center;gap:6px;font-size:clamp(10px,2.9vw,12px);font-weight:600;letter-spacing:.1px;line-height:16px;white-space:nowrap;color:var(--suave);border:1px solid var(--raya);border-radius:999px;padding:6px clamp(7px,2.6vw,12px);text-decoration:none;background:var(--carta)}
+.pi-seal::before{content:"";width:18px;height:16px;flex:none;border-radius:4px;background:transparent url(https://gcalabro12.github.io/Grow-Panel/logo-pi-sello.png) no-repeat center/contain}
+html.oscuro .pi-seal::before{background-color:#fff}
+.gp-seal svg{width:14px;height:14px;flex:none}
+.pi-seal:hover{border-color:#4ADE80}.gp-seal:hover{border-color:#8b5cf6}
+
+/* Inicio */
+#inicio{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:22px}
+.cab{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 0 0}
+.cab .izq{margin-right:auto}
+.ver{font-size:12px;font-weight:600;color:var(--suave)}
+.redondo{width:42px;height:42px;border-radius:12px;border:1px solid var(--raya);background:var(--carta);color:var(--icono);display:grid;place-items:center;flex:none}
+.redondo svg{width:22px;height:22px}
+.pildora{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--raya);background:var(--carta);font-size:13px;font-weight:600}
+.pildora svg{width:16px;height:16px}
+.titular{text-align:center;padding:6px 0 22px}
+.titular .logo{width:84px;height:84px;margin:0 auto 8px}
+.titular p{margin:4px 0 0;color:var(--suave)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin-bottom:34px}
+.tarjeta{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:20px;border:1px solid var(--raya);background:var(--carta);min-width:0}
+.tarjeta:active{transform:scale(.99)}
+.tarjeta>svg{width:34px;height:34px;flex:none;color:var(--marca)}
+.tarjeta span{min-width:0}
+.tarjeta b{display:block;font-size:18px;line-height:24px;overflow-wrap:anywhere}
+.tarjeta small{display:block;font-size:14px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tarjeta.nueva{border-style:dashed;background:none}
+.tarjeta.nueva>svg{color:var(--icono)}
+#inicio .sellos{margin-top:auto}
+
+/* Barra fija */
+.navbar{position:sticky;top:0;z-index:30;background:var(--carta);border-bottom:1px solid var(--raya);box-shadow:0 4px 14px var(--sombra)}
+.navbar .ancho{min-height:60px;display:flex;align-items:center;gap:10px}
+.nav-back{width:42px;height:42px;border-radius:10px;background:var(--boton);color:#fff;display:grid;place-items:center;flex:none}
+.nav-back svg{width:22px;height:22px;stroke-width:3}
+.navbar .logo{width:34px;height:34px;flex:none}
+.navbar h1{font-family:var(--serif);font-size:23px;line-height:30px;font-weight:600;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Lista */
+#lista{padding-bottom:110px}
+.cuenta{margin:14px 0 2px;color:var(--suave);font-size:15px}
+.sec{font-size:15px;line-height:20px;font-weight:700;margin:16px 0 8px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.ficha{position:relative;border-radius:16px;color:#fff;background:var(--oliva);min-width:0}
+.ficha.pend{background:var(--tomate)}
+.ficha .toca{width:100%;height:100%;min-height:112px;padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ficha .toca:active{transform:scale(.96)}
+.ficha svg.linea{width:42px;height:42px}
+.ficha .letra{font:600 34px/42px var(--serif)}
+.ficha b{font-size:14px;line-height:17px;font-weight:650;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ficha small{font-size:13px;line-height:16px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ficha .lapiz{position:absolute;right:0;top:0;width:36px;height:36px;display:grid;place-items:center;border-radius:12px}
+.ficha .lapiz svg{width:16px;height:16px}
+.vacia{text-align:center;padding:26px 10px 10px;color:var(--suave)}
+.vacia svg{width:64px;height:64px;margin:0 auto 8px;color:var(--icono);stroke-width:1.6}
+.vacia b{display:block;font:600 20px/28px var(--serif);color:var(--tinta)}
+.pliegue{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:54px;padding:8px 14px;border-radius:14px;border:1px solid var(--raya);background:var(--carta);font-weight:650;margin-top:8px}
+.pliegue svg:first-child{width:28px;height:28px;color:var(--icono);flex:none}
+.pliegue span{flex:1}
+.pliegue .fle{width:18px;height:18px;transition:transform .2s;stroke-width:2.6}
+.pliegue[aria-expanded=true] .fle{transform:rotate(90deg)}
+.pliegue+.rejilla{margin:8px 0 14px}
+h2.gr{font:600 20px/28px var(--serif);margin:28px 0 2px}
+
+/* Añadir */
+.anadir{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--carta);border-top:1px solid var(--raya);box-shadow:0 -4px 14px var(--sombra);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.anadir form{display:flex;gap:8px}
+.caja{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--raya);border-radius:14px;background:var(--fondo)}
+.caja input{flex:1;min-width:0;height:48px;border:0;background:none;padding:0 14px;outline:none}
+.caja:focus-within{outline:3px solid #E9B04A;outline-offset:1px}
+.caja button{width:44px;height:48px;display:grid;place-items:center;color:var(--icono);flex:none}
+.caja button svg{width:22px;height:22px}
+.caja button.oyendo{color:#fff;background:var(--tomate);border-radius:13px}
+.mas{width:50px;height:50px;border-radius:14px;background:var(--tomate);color:#fff;display:grid;place-items:center;flex:none}
+.mas svg{width:26px;height:26px;stroke-width:2.6}
+.sug{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
+.sug::-webkit-scrollbar{display:none}
+.sug button{display:flex;align-items:center;gap:6px;white-space:nowrap;height:42px;padding:0 14px 0 10px;border-radius:99px;background:var(--oliva);color:#fff;font-size:15px;font-weight:600;flex:none}
+.sug button.pend{background:var(--tomate)}
+.sug svg{width:24px;height:24px}
+
+/* Hojas, menú y avisos */
+.velo{position:fixed;inset:0;z-index:60;background:rgba(30,25,20,.5);display:flex;align-items:flex-end;justify-content:center}
+.hoja{width:100%;max-width:32rem;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--fondo);border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.velo:not(.lado){align-items:center}.hoja{border-radius:22px}}
+.velo.lado{align-items:stretch;justify-content:flex-end}
+.velo.lado .hoja{width:min(84vw,330px);max-height:none;border-radius:0}
+.hoja-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hoja-cab h2{font:600 22px/28px var(--serif);margin:0;flex:1;overflow-wrap:anywhere}
+.hoja label,.rotulo{display:block;font-size:14px;font-weight:650;margin:14px 0 6px}
+.hoja input,.hoja select{width:100%;height:48px;border:1px solid var(--raya);border-radius:12px;background:var(--carta);padding:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button,.tres button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--raya);background:var(--carta);font-size:14px;font-weight:600}
+.tres{display:flex;gap:6px}.tres button{flex:1;padding:0 6px}
+.tres button[aria-pressed=true]{background:var(--boton);color:#fff;border-color:var(--boton)}
+.b1,.b2{width:100%;min-height:50px;border-radius:14px;font-weight:700;margin-top:12px;padding:6px 14px}
+.b1{background:var(--tomate);color:#fff;margin-top:20px}
+.b2{border:1px solid var(--raya);background:var(--carta)}
+.op{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left;font-weight:600;border-radius:12px;padding:6px 8px}
+.op:hover{background:var(--carta)}
+.op svg{width:22px;height:22px;color:var(--icono);flex:none}
+.hoja details{border:1px solid var(--raya);border-radius:14px;background:var(--carta);padding:12px 14px;margin:8px 0;font-size:15px}
+.hoja summary{font-weight:650;cursor:pointer}
+.hoja details p{margin:10px 0 0;color:var(--suave)}
+.pie{margin-top:20px;padding-top:12px;border-top:1px solid var(--raya);font-size:14px;color:var(--suave)}
+.fila{display:flex;align-items:center;gap:10px;padding:5px 0}
+.fila svg.ic{width:26px;height:26px;color:var(--icono);flex:none}
+.fila span{flex:1}
+.fila button:disabled{opacity:.3}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 28px);background:#2B2622;color:#fff;border:1px solid #57504A;border-radius:14px;padding:11px 16px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast button{color:#F4C978;font-weight:700;min-height:32px;padding:0 4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 120 120">
+    <rect width="120" height="120" rx="28" fill="#BF4630"/>
+    <path d="M60 49C46 40 43 33 43 28.500A8.500 8.500 0 0 1 60 25.500A8.500 8.500 0 0 1 77 28.500C77 33 74 40 60 49Z" fill="#F2BE5C"/>
+    <rect x="26" y="55" width="68" height="8" rx="4" fill="#FFF8EA"/>
+    <path d="M31 67H89V83A13 13 0 0 1 76 96H44A13 13 0 0 1 31 83Z" fill="#FFF8EA"/>
+    <path d="M31 73H23M89 73H97" stroke="#FFF8EA" stroke-width="7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="flor" viewBox="0 0 512 512"><path d="M256 256L110.2 55.4A248 248 0 0 1 401.8 55.4Z" fill="#f59e0b"/><path d="M256 256L401.8 55.4A248 248 0 0 1 491.9 332.6Z" fill="#0f766e"/><path d="M256 256L491.9 332.6A248 248 0 0 1 256.0 504.0Z" fill="#8b5cf6"/><path d="M256 256L256.0 504.0A248 248 0 0 1 20.1 332.6Z" fill="#3b82f6"/><path d="M256 256L20.1 332.6A248 248 0 0 1 110.2 55.4Z" fill="#ef4444"/><path d="M256 256L109.1 53.7" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L402.9 53.7" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L493.8 333.3" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L256.0 506.0" stroke="#fff" stroke-width="7" fill="none"/><path d="M256 256L18.2 333.3" stroke="#fff" stroke-width="7" fill="none"/><circle cx="256" cy="256" r="130" fill="#fff"/><circle cx="256" cy="256" r="98" fill="#6b7280"/></symbol>
+</svg>
+
+<!-- BIENVENIDA -->
+<div class="splash" id="splash" onclick="cerrarSplash()">
+  <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+  <div class="marca"><b>Amable</b> Cooking</div>
+  <p>Tu compra, sin olvidos</p>
+  <div class="sellos" onclick="event.stopPropagation()">
+    <a class="pi-seal" href="https://practicaintegral.club" target="_blank" rel="noopener">by Práctica Integral</a>
+    <a class="gp-seal" href="https://practicaintegral.club/grow-panel/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#flor"/></svg>with Grow Panel</a>
+  </div>
+  <div class="splash-ver" data-ver></div>
+</div>
+
+<!-- INICIO -->
+<main id="inicio" class="ancho">
+  <div class="cab">
+    <button class="pildora izq" id="instalar" type="button" onclick="instalarApp()" hidden><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Instalar</button>
+    <span class="ver" data-ver></span>
+    <span id="grow-panel-boton"></span>
+    <button class="redondo" type="button" onclick="abrirMenu()" aria-label="Menú"><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+  <div class="titular">
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <h1 class="marca"><b>Amable</b> Cooking</h1>
+    <p>Apunta lo que falta y tócalo al comprarlo.</p>
+  </div>
+  <div class="tarjetas" id="tarjetas"></div>
+  <div class="sellos">
+    <a class="pi-seal" href="https://practicaintegral.club" target="_blank" rel="noopener">by Práctica Integral</a>
+    <a class="gp-seal" href="https://practicaintegral.club/grow-panel/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#flor"/></svg>with Grow Panel</a>
+  </div>
+</main>
+
+<!-- LISTA -->
+<section id="lista" hidden>
+  <div class="navbar"><div class="ancho">
+    <button class="nav-back" type="button" onclick="history.back()" aria-label="Volver a la página anterior"><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <h1 id="titulo"></h1>
+    <button class="redondo" type="button" onclick="hojaOpciones()" aria-label="Opciones de la lista"><svg class="linea" viewBox="0 0 24 24" style="stroke-width:3.4" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01"/></svg></button>
+  </div></div>
+  <main class="ancho" id="cuerpo"></main>
+  <div class="anadir"><div class="ancho">
+    <div class="sug" id="sug" hidden></div>
+    <form id="form" autocomplete="off">
+      <div class="caja">
+        <input id="campo" type="text" enterkeyhint="done" autocapitalize="sentences" maxlength="200" placeholder="¿Qué falta? Ej.: 2 leche" aria-label="Producto que falta">
+        <button type="button" id="micro" onclick="dictar()" aria-label="Dictar" hidden><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 11v1a7 7 0 0 1-14 0v-1M12 19v3"/></svg></button>
+      </div>
+      <button class="mas" type="submit" aria-label="Añadir a la lista"><svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </form>
+  </div></div>
+</section>
+
+<div id="hojas"></div>
+<div id="avisos" aria-live="polite"></div>
+
+<script>
+const VERSION = 'v1.01'; // se sube en cada cambio, igual que version.txt y CACHE en sw.js
+
+// ============================================================================
+// ICONOS PROPIOS de Amable Cooking (línea, cuadro de 48 × 48)
+// ============================================================================
+const c = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+const p = (...xy) => xy.map(([x, y]) => `M${x} ${y}h.01`).join('');
+const ICO = {
+  manzana: 'M24 14c-4-4-14-3-14 8 0 9 6 18 10 18 2 0 2-1 4-1s2 1 4 1c4 0 10-9 10-18 0-11-10-12-14-8zM24 14c0-4 2-7 5-8',
+  pera: 'M24 12c-5 0-6 4-6 8 0 5-7 7-7 14 0 5 5 8 13 8s13-3 13-8c0-7-7-9-7-14 0-4-1-8-6-8zM24 12c0-3 1-5 4-7',
+  platano: 'M12 8c-1 16 8 30 26 30 2 0 3-3 1-4C27 31 19 22 17 8c0-2-5-2-5 0z',
+  naranja: c(24, 27, 14) + 'M24 13c1-4 4-6 9-6-1 4-4 6-9 6z' + p([18, 26], [24, 32], [30, 25]),
+  limon: 'M6 24c3-2 5-4 7-7 6-7 16-7 22 0 2 3 4 5 7 7-3 2-5 4-7 7-6 7-16 7-22 0-2-3-4-5-7-7zM17 23c1-3 4-5 7-5',
+  uvas: c(16, 21, 4) + c(24, 21, 4) + c(32, 21, 4) + c(20, 28, 4) + c(28, 28, 4) + c(24, 35, 4) + 'M24 17V8M24 11c3-4 6-4 9-3',
+  fresa: 'M24 42C14 36 9 26 11 19c5-4 21-4 26 0 2 7-3 17-13 23zM16 16l8-4 8 4M24 12V7' + p([18, 24], [30, 24], [24, 28], [20, 32], [28, 33]),
+  sandia: 'M6 17h36c0 13-8 21-18 21S6 30 6 17zM11 17c0 10 6 16 13 16s13-6 13-16M19 21v2M29 21v2M24 25v2',
+  pina: 'M24 17c-6 0-10 6-10 13s4 12 10 12 10-5 10-12-4-13-10-13zM24 17c-4-2-7-5-7-10 3 1 6 2 7 5 1-3 4-4 7-5 0 5-3 8-7 10zM16 24l14 15M32 24L18 39',
+  aguacate: 'M24 6c-5 0-7 6-9 12-2 5-4 8-4 12 0 7 6 12 13 12s13-5 13-12c0-4-2-7-4-12-2-6-4-12-9-12z' + c(24, 30, 6),
+  cereza: c(15, 34, 7) + c(33, 32, 7) + 'M16 27c2-9 8-15 16-18M33 25c1-6 0-11-1-16M32 9c3-4 7-4 10-2-2 4-6 5-10 2z',
+  tomate: 'M24 15c-10-4-16 3-16 11 0 9 7 15 16 15s16-6 16-15c0-8-6-15-16-11zM24 15l-7 4M24 15l7 4M24 15v7M24 15V8',
+  zanahoria: 'M31 17c4 4 2 8-2 12L8 41l11-21c4-5 8-7 12-3zM31 17c0-4 1-8 4-11M31 17c4 0 8-1 11-4M19 26l4 4M27 23l-4-3',
+  lechuga: 'M24 41c-9 0-16-6-16-14 0-4 2-6 4-7 0-5 4-8 7-7 2-5 8-5 10 0 3-1 7 2 7 7 2 1 4 3 4 7 0 8-7 14-16 14zM24 41V20M24 33l-8-7M24 29l7-6',
+  cebolla: 'M24 11c0 6-14 8-14 18 0 7 6 11 14 11s14-4 14-11c0-10-14-12-14-18zM24 11V5M24 17c-6 7-6 16 0 23M24 17c6 7 6 16 0 23',
+  ajo: 'M24 7c0 8-14 11-14 21 0 8 6 12 14 12s14-4 14-12C38 18 24 15 24 7zM18 23c-2 6-1 12 3 17M30 23c2 6 1 12-3 17',
+  pimiento: 'M24 15c-4-3-13-2-13 7 0 8 5 19 9 19 2 0 2-1 4-1s2 1 4 1c4 0 9-11 9-19 0-9-9-10-13-7zM24 15c0-4 1-7 5-9M24 21v11',
+  patata: 'M14 14c6-6 18-5 22 3 4 7 1 17-6 20-8 4-18 2-21-6-2-6 1-13 5-17z' + p([20, 20], [30, 21], [18, 29], [27, 30], [33, 28]),
+  calabacin: 'M9 32c-3 5 3 10 7 7l23-20c5-5-3-13-8-8zM35 11l5-5M17 30l4 4M23 23l4 4M29 17l4 4',
+  brocoli: 'M19 28c-8 2-12-7-6-11-1-8 8-10 11-6 4-4 13-1 11 6 6 4 2 13-6 11M19 28l1 13h8l1-13M19 28c0-4 2-6 5-7M29 28c0-2-1-4-2-5',
+  berenjena: 'M34 14c5 6 1 12-5 17-7 6-14 10-19 7s-2-11 3-16c7-7 15-14 21-8zM34 14l6-7M26 11c2 4 5 7 11 8',
+  seta: 'M6 26C6 15 14 8 24 8s18 7 18 18zM19 26v11c0 5 10 5 10 0V26M17 18h.01M26 15h.01M33 20h.01',
+  maiz: 'M24 5c-6 5-8 13-8 20 0 8 3 15 8 15s8-7 8-15c0-7-2-15-8-20zM16 23c-6 2-7 9-5 16 5 3 9 3 13 1M32 23c6 2 7 9 5 16-5 3-9 3-13 1M24 13v20M19 19h10M19 26h10',
+  hierba: 'M24 43V14M24 20c-8 0-11-5-11-12 7 0 11 5 11 12zM24 29c8 0 11-5 11-12-7 0-11 5-11 12zM24 37c-7 0-11-4-11-10 7 0 11 4 11 10z',
+  pan: 'M11 23c-6-2-5-12 3-12h20c8 0 9 10 3 12v15H11zM18 20v9M25 20v9',
+  barra: 'M8 33c-4 5 2 11 7 7l25-25c5-5-2-12-7-7zM16 26l6 6M22 20l6 6M28 14l6 6',
+  croissant: 'M5 33c0-13 8-21 19-21s19 8 19 21c-5 1-9-1-10-6-2-3-5-5-9-5s-7 2-9 5c-1 5-5 7-10 6zM17 14l3 9M31 14l-3 9M9 22l6 5M39 22l-6 5',
+  galleta: c(24, 24, 17) + p([18, 18], [28, 16], [33, 25], [25, 26], [17, 29], [27, 35]),
+  leche: 'M13 18l5-8h12l5 8v24H13zM13 18h22M18 10V6h12v4M24 25c-3 4-4 5-4 7a4 4 0 0 0 8 0c0-2-1-3-4-7z',
+  yogur: 'M12 17h24l-3 24H15zM10 12h28v5H10zM18 25h12M19 31h10',
+  queso: 'M6 24l25-13c7 2 10 7 11 13zM6 24v14h36V24' + c(16, 31, 2.5) + c(31, 32, 3) + p([24, 28]),
+  huevo: 'M24 7c-7 0-13 12-13 20 0 8 6 13 13 13s13-5 13-13C37 19 31 7 24 7zM17 27c0-4 2-8 4-11',
+  mantequilla: 'M6 21h28l8 7v11H14l-8-7zM6 21l8 7h28M14 28v11M24 28v11',
+  filete: 'M12 12c10-7 28 0 28 12 0 8-7 8-12 10-6 3-12 6-17 1-6-6-6-18 1-23z' + c(20, 21, 4) + 'M33 24c-1 3-5 4-9 6',
+  pollo: 'M27 8c8-3 16 5 13 14-2 7-10 10-17 8l-6 6c2 4-4 8-6 3-5-1-2-7 3-6l5-6C15 19 18 11 27 8zM34 15c2 2 2 5 1 7',
+  salchicha: 'M10 13c-4 4 0 9 4 9 8 0 8 12 18 14 8 1 10-8 4-10-8-2-6-16-18-16-3 0-6 1-8 3zM9 14l-4-4M39 34l4 4M18 15c4 0 7 3 9 7',
+  jamon: 'M15 8c11-4 24 4 24 18 0 8-6 14-13 14-6 0-6-6-10-9-5-4-9-6-9-13 0-5 3-8 8-10z' + c(18, 18, 4) + 'M34 25c0 5-3 9-7 10',
+  pescado: 'M5 24c6-9 14-12 22-11 5 1 8 5 10 8l6-6v18l-6-6c-2 3-5 7-10 8-8 1-16-2-22-11zM14 22h.01M21 17c3 4 3 10 0 14',
+  gamba: 'M37 12c-14-5-28 3-28 16 0 8 7 13 15 12 5-1 4-7 0-7-5 0-6-6-3-9 4-4 10-3 16-4zM37 12l5-6M37 20l6 2M31 16h.01M14 18l7 6M10 30l9-1M22 33l-3 6',
+  lata: 'M12 12v24c0 5 24 5 24 0V12M12 12c0-5 24-5 24 0s-24 5-24 0M12 20c0 5 24 5 24 0M12 30c0 5 24 5 24 0',
+  bote: 'M14 7h20v6H14zM15 13c-4 3-5 5-5 8v16c0 3 2 4 4 4h20c2 0 4-1 4-4V21c0-3-1-5-5-8M10 23h28M10 33h28',
+  aceite: 'M20 6h8v8c0 4 7 5 7 12v16H13V26c0-7 7-8 7-12zM20 11h8M24 25c-3 4-4 5-4 7a4 4 0 0 0 8 0c0-2-1-3-4-7z',
+  pasta: 'M7 13l14 7h6l14-7-3 6 3 5-3 5 3 6-14-7h-6L7 35l3-6-3-5 3-5zM21 20v8M27 20v8',
+  saco: 'M15 7h18l-3 7c6 4 8 10 8 16 0 8-4 11-14 11S10 38 10 30c0-6 2-12 8-16zM18 14h12M19 26l2 3M28 24l-1 3M24 32l3 2',
+  legumbre: 'M9 37C3 21 17 7 37 8c4 0 4 6 0 7-14 2-19 10-19 21 0 5-7 6-9 1z' + c(14, 28, 2) + c(19, 19, 2) + c(28, 13, 2),
+  harina: 'M11 11h26v30H11zM11 11l4-5h18l4 5M24 18v18M24 24c-3 0-5-2-5-5M24 24c3 0 5-2 5-5M24 31c-3 0-5-2-5-5M24 31c3 0 5-2 5-5',
+  azucar: 'M7 25h15v15H7zM26 25h15v15H26zM16 7h15v15H16z',
+  sal: 'M16 18h16l3 23H13zM16 18c0-13 16-13 16 0M21 27h6' + p([20, 13], [28, 13], [24, 11]),
+  chocolate: 'M12 6h24v36H12zM24 6v36M12 18h24M12 30h24',
+  nuez: 'M24 8C14 8 9 15 9 23c0 10 8 16 15 19 7-3 15-9 15-19 0-8-5-15-15-15zM24 8v34M18 16c-4 2-4 7-1 9-3 2-1 6 2 7M30 16c4 2 4 7 1 9 3 2 1 6-2 7',
+  helado: 'M14 21a10 10 0 0 1 20 0M11 21h26L24 44zM18 21l10 15M30 21L20 36',
+  pizza: 'M5 14c12-8 26-8 38 0L24 43zM9 20c9-5 21-5 30 0' + c(20, 25, 2.5) + c(28, 28, 2.5) + p([24, 35]),
+  copo: 'M24 6v36M8 15l32 18M40 15L8 33M19 8l5 5 5-5M19 40l5-5 5 5M7 21l7-2-2-7M41 27l-7 2 2 7M41 21l-7-2 2-7M7 27l7 2-2 7',
+  agua: 'M20 5h8v6c0 4 6 5 6 11v20H14V22c0-6 6-7 6-11zM20 9h8M14 24c4-3 6 3 10 0s6 3 10 0M14 34h20',
+  refresco: 'M13 12l3-6h16l3 6v24l-3 6H16l-3-6zM13 12h22M13 36h22M27 17l-7 8h8l-7 7',
+  zumo: 'M13 17h22v25H13zM13 17l4-5h14l4 5M26 12V6l7-2' + c(24, 30, 6) + 'M24 24v12M18 30h12',
+  cerveza: 'M10 19h22v19c0 3-1 4-4 4H14c-3 0-4-1-4-4zM32 23h4c3 0 4 1 4 4v5c0 3-1 4-4 4h-4M10 19c-5-3-2-9 3-9 2-5 11-5 13 0 7-1 9 6 6 9M17 26v9M25 26v9',
+  vino: 'M15 6h18c2 12-2 20-9 20S13 18 15 6zM24 26v15M16 42h16M14 15h20',
+  cafe: 'M8 18h26v12c0 6-4 10-10 10h-6c-6 0-10-4-10-10zM34 21h3c7 0 7 11 0 11h-3M16 6c-3 3 3 4 0 7M26 6c-3 3 3 4 0 7',
+  te: 'M12 23h20v19H12zM12 23l6-7h8l6 7M22 16V8h11M33 4h9v9h-9zM22 38c-5-2-5-7 0-10 5 3 5 8 0 10z',
+  papel: 'M15 7c-5 0-8 5-8 11s3 11 8 11 8-5 8-11-3-11-8-11zM15 14c-3 0-3 8 0 8s3-8 0-8zM15 7h19c5 0 8 5 8 11v23H23V18M23 34h19',
+  detergente: 'M11 19h17l9 9v14H11zM15 19v-9h11v9M28 19v-4h5l4 4v9' + c(21, 31, 5),
+  spray: 'M18 20h10l5 8v14H13V28zM18 20v-7h10v7M18 13h-4V6h15c4 0 6 3 6 6h-7M13 33h20' + p([8, 6], [8, 10], [4, 4], [4, 12]),
+  esponja: 'M6 20c0-4 2-6 6-6h24c4 0 6 2 6 6v12c0 4-2 6-6 6H12c-4 0-6-2-6-6zM6 28h36' + p([14, 21], [22, 19], [28, 23], [35, 20]),
+  basura: 'M12 15h24l-3 27H15zM8 15h32M19 15V8h10v7M20 22l1 13M28 22l-1 13',
+  jabon: 'M13 21h22v17c0 3-1 4-4 4H17c-3 0-4-1-4-4zM19 21v-5h10v5M24 16V8M31 8H18c-4 0-6 2-6 5M24 26c-3 4-4 5-4 7a4 4 0 0 0 8 0c0-2-1-3-4-7z',
+  champu: 'M16 16h16c3 3 4 6 4 10v16H12V26c0-4 1-7 4-10zM18 16V7h12v9M18 26h12v9H18z',
+  diente: 'M24 13c-4-5-15-6-15 6 0 9 5 8 6 17 1 7 6 7 7 0 0-4 0-7 2-7s2 3 2 7c1 7 6 7 7 0 1-9 6-8 6-17 0-12-11-11-15-6z',
+  biberon: 'M15 20h18v18c0 3-1 4-4 4H19c-3 0-4-1-4-4zM13 15h22v5H13zM19 15c0-5 2-5 3-10h4c1 5 3 5 3 10M15 27h7M15 34h7',
+  huella: 'M24 23c-6 0-12 7-12 13 0 6 7 4 12 4s12 2 12-4c0-6-6-13-12-13z' + c(10, 22, 4) + c(18.5, 12, 4) + c(29.5, 12, 4) + c(38, 22, 4),
+  tirita: 'M8 29L29 8c7-6 17 4 11 11L19 40C12 46 2 36 8 29zM18 19l11 11M29 18l-11 11',
+  pila: 'M14 12h20v30H14zM20 12V7h8v5M24 18v8M20 22h8M20 35h8',
+  bombilla: 'M18 33c0-5-7-7-7-15a13 13 0 0 1 26 0c0 8-7 10-7 15zM19 38h10M21 42h6M20 19l4 4 4-4',
+  bolsa: 'M10 17h28l3 25H7zM17 23v-9a7 7 0 0 1 14 0v9'
+};
+
+// ============================================================================
+// CATÁLOGO: secciones del supermercado. Cada producto: «Nombre:icono»
+// ============================================================================
+const SECCIONES = [
+  ['fruta', 'Fruta y verdura', 'manzana', 'Manzanas:manzana,Peras:pera,Plátanos:platano,Naranjas:naranja,Mandarinas:naranja,Limones:limon,Uvas:uvas,Fresas:fresa,Frambuesas:fresa,Arándanos:uvas,Cerezas:cereza,Melocotones:manzana,Kiwis:naranja,Mango:pera,Melón:sandia,Sandía:sandia,Piña:pina,Aguacates:aguacate,Tomates:tomate,Tomates cherry:cereza,Lechuga:lechuga,Ensalada en bolsa:lechuga,Espinacas:hierba,Zanahorias:zanahoria,Cebollas:cebolla,Ajos:ajo,Puerros:hierba,Pimientos:pimiento,Patatas:patata,Boniatos:patata,Calabacines:calabacin,Pepinos:calabacin,Berenjenas:berenjena,Calabaza:tomate,Brócoli:brocoli,Coliflor:brocoli,Judías verdes:legumbre,Champiñones:seta,Setas:seta,Perejil:hierba,Albahaca:hierba,Jengibre:patata'],
+  ['pan', 'Panadería y dulces', 'pan', 'Pan:pan,Barra de pan:barra,Pan de molde:pan,Pan integral:pan,Pan rallado:saco,Tostadas:pan,Cruasanes:croissant,Magdalenas:yogur,Galletas:galleta,Bizcocho:pan,Tortitas de maíz:galleta,Chocolate:chocolate,Caramelos:galleta'],
+  ['lacteos', 'Lácteos y huevos', 'leche', 'Leche:leche,Leche sin lactosa:leche,Bebida de avena:leche,Bebida de soja:leche,Huevos:huevo,Yogures:yogur,Yogur natural:yogur,Kéfir:yogur,Queso:queso,Queso fresco:queso,Queso rallado:queso,Mozzarella:queso,Mantequilla:mantequilla,Margarina:mantequilla,Nata:leche,Flanes:yogur'],
+  ['carne', 'Carne y embutido', 'filete', 'Pollo:pollo,Pechuga de pollo:pollo,Pavo:pollo,Ternera:filete,Cerdo:filete,Lomo:filete,Carne picada:filete,Hamburguesas:filete,Salchichas:salchicha,Butifarra:salchicha,Beicon:jamon,Jamón serrano:jamon,Jamón cocido:jamon,Chorizo:salchicha,Fuet:salchicha,Cachopos:filete,Hummus:bote,Tofu:mantequilla'],
+  ['pescado', 'Pescado y marisco', 'pescado', 'Salmón:pescado,Merluza:pescado,Bacalao:pescado,Atún fresco:pescado,Sardinas:pescado,Dorada:pescado,Gambas:gamba,Mejillones:gamba,Calamares:gamba,Salmón ahumado:pescado'],
+  ['despensa', 'Despensa', 'bote', 'Arroz:saco,Pasta:pasta,Espaguetis:pasta,Macarrones:pasta,Fideos:pasta,Cuscús:saco,Quinoa:saco,Harina:harina,Azúcar:azucar,Sal:sal,Pimienta:sal,Especias:sal,Aceite de oliva:aceite,Aceite de girasol:aceite,Vinagre:aceite,Tomate frito:bote,Tomate triturado:lata,Kétchup:aceite,Mayonesa:bote,Mostaza:bote,Salsa de soja:aceite,Caldo:leche,Garbanzos:legumbre,Lentejas:legumbre,Alubias:legumbre,Atún en lata:lata,Maíz dulce:maiz,Aceitunas:bote,Leche de coco:lata,Levadura:harina'],
+  ['desayuno', 'Desayuno y picoteo', 'cafe', 'Café:cafe,Té:te,Infusiones:te,Cacao en polvo:chocolate,Cereales:saco,Avena:harina,Mermelada:bote,Miel:bote,Crema de cacao:bote,Crema de cacahuete:bote,Frutos secos:nuez,Nueces:nuez,Almendras:nuez,Patatas chips:saco,Palomitas:maiz'],
+  ['congelados', 'Congelados', 'copo', 'Helado:helado,Pizza:pizza,Verduras congeladas:copo,Guisantes:legumbre,Patatas fritas:patata,Croquetas:salchicha,Pescado congelado:pescado,Hielo:copo'],
+  ['bebidas', 'Bebidas', 'agua', 'Agua:agua,Agua con gas:agua,Zumo:zumo,Refresco:refresco,Cola:refresco,Tónica:refresco,Cerveza:cerveza,Cerveza sin alcohol:cerveza,Vino tinto:vino,Vino blanco:vino,Cava:vino,Gazpacho:leche,Horchata:leche,Kombucha:agua'],
+  ['hogar', 'Limpieza y hogar', 'spray', 'Papel higiénico:papel,Papel de cocina:papel,Servilletas:papel,Detergente:detergente,Suavizante:detergente,Lavavajillas:jabon,Pastillas de lavavajillas:azucar,Lejía:detergente,Limpiador:spray,Limpiacristales:spray,Estropajos:esponja,Bayetas:esponja,Bolsas de basura:basura,Papel de aluminio:papel,Papel de horno:papel,Film transparente:papel,Pilas:pila,Bombillas:bombilla'],
+  ['higiene', 'Higiene y botiquín', 'jabon', 'Gel de ducha:jabon,Champú:champu,Acondicionador:champu,Jabón de manos:jabon,Pasta de dientes:diente,Cepillo de dientes:diente,Hilo dental:diente,Desodorante:spray,Crema hidratante:bote,Crema solar:champu,Compresas:papel,Tampones:papel,Pañuelos:papel,Cuchillas de afeitar:bolsa,Tiritas:tirita,Paracetamol:tirita'],
+  ['familia', 'Bebé y mascotas', 'huella', 'Pañales:biberon,Toallitas:papel,Leche infantil:biberon,Potitos:bote,Comida de gato:huella,Arena de gato:saco,Comida de perro:huella'],
+  ['otros', 'Otros', 'bolsa', '']
+].map(([id, nombre, icono, txt]) => ({ id, nombre, icono, prod: txt ? txt.split(',').map(x => { const [n, i] = x.split(':'); return { n, i, s: id }; }) : [] }));
+const SEC = Object.fromEntries(SECCIONES.map(s => [s.id, s]));
+
+// ============================================================================
+// TEXTO: comparar nombres sin acentos, mayúsculas ni plurales, y entender cantidades
+// ============================================================================
+const llano = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+const clave = t => llano(t).split(' ').map(w => w.length > 3 ? w.replace(/(es|e|s)$/, '') : w).join(' ');
+const esc = t => String(t ?? '').replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
+const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+const CAT = new Map(); SECCIONES.forEach(s => s.prod.forEach(x => { x.k = clave(x.n); CAT.set(x.k, x); }));
+
+const UNIDAD = '(?:kilos?|kg|gramos?|gr|g|litros?|l|ml|cl|paquetes?|packs?|cajas?|botes?|botellas?|latas?|bolsas?|barras?|docenas?|manojos?|bandejas?|briks?|bricks?|unidades|unidad|uds?)';
+const NUM = { un: '1', una: '1', uno: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9', diez: '10', doce: '12', medio: '½', media: '½' };
+// «2 leche», «1,5 l de leche», «leche 2 l», «dos kilos de patatas» → { n: 'Leche', d: '2 l' }
+function entiende(texto) {
+  let t = texto.replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (CAT.has(clave(t))) return { n: CAT.get(clave(t)).n, d: '' };
+  t = t.replace(/^(\p{L}+)(?= \S)/u, w => NUM[w.toLowerCase()] || w);
+  let n = t, d = '', m;
+  if ((m = t.match(new RegExp(`^((?:\\d+(?:[.,]\\d+)?|½)(?:\\s?${UNIDAD}(?=\\s))?)\\s+(?:de\\s+)?(.+)$`, 'i')))) { d = m[1]; n = m[2]; }
+  else if ((m = t.match(new RegExp(`^(.*\\p{L}\\S*)\\s+(\\d+(?:[.,]\\d+)?(?:\\s?${UNIDAD})?)$`, 'iu')))) { n = m[1]; d = m[2]; }
+  const x = CAT.get(clave(n));
+  return { n: x ? x.n : mayus(n), d };
+}
+// Varias cosas a la vez: por comas, líneas y, si las dos partes se conocen, por «y»
+function trocea(texto) {
+  const conoce = t => CAT.has(clave(entiende(t).n));
+  return texto.split(/[\n;]|,(?!\d)/).flatMap(t => {
+    t = t.trim().replace(/^y /i, '').replace(/\.$/, ''); if (!t) return [];
+    const q = t.split(/ y /i);
+    return q.length > 1 && !conoce(t) && q.every(conoce) ? q : [t];
+  });
+}
+// Sección e icono: el producto del catálogo o el que más se le parezca («Leche de almendras» → leche)
+function ficha(n) {
+  const k = clave(n), x = CAT.get(k) || datos.propios[k];
+  if (x) return { s: x.s, i: x.i };
+  let mejor = null, nota = 0; // manda la primera palabra; después, el nombre más largo
+  for (const y of CAT.values()) if ((' ' + k + ' ').includes(' ' + y.k + ' ')) { const v = y.k.length + ((k + ' ').startsWith(y.k + ' ') ? 100 : 0); if (v > nota) { nota = v; mejor = y; } }
+  return mejor ? { s: mejor.s, i: mejor.i } : { s: 'otros', i: '' };
+}
+
+// ============================================================================
+// DATOS: solo en este dispositivo (localStorage)
+// lista = { id, nombre, orden:[secciones], items:[{ k, n, d, s, i, p (falta), t }] }
+// ============================================================================
+const GUARDA = 'amablecooking-datos';
+let datos = lee();
+function lee() {
+  try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d && Array.isArray(d.listas)) return { propios: {}, ...d }; } catch (e) {}
+  return { v: 1, propios: {}, listas: [listaNueva('La compra')] };
+}
+function listaNueva(nombre) { return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre, orden: [], items: [] }; }
+function guarda() {
+  try { localStorage.setItem(GUARDA, JSON.stringify(datos)); }
+  catch (e) { avisa('No se ha podido guardar. Puede que el navegador no tenga espacio o esté en modo privado.'); }
+  resumenGP();
+}
+// Hace un cambio y deja un «Deshacer»
+function cambia(hacer, mensaje) {
+  const antes = JSON.stringify(datos); hacer(); guarda(); pinta();
+  if (mensaje) avisa(mensaje, () => { datos = JSON.parse(antes); guarda(); pinta(); });
+}
+addEventListener('storage', e => { if (e.key === GUARDA) { datos = lee(); if (pantalla.p === 'lista' && !lista()) { pantalla = { p: 'inicio' }; history.replaceState(pantalla, ''); } pinta(); } });
+
+let pantalla = { p: 'inicio' };
+const abiertas = new Set();
+const $ = id => document.getElementById(id);
+const lista = () => datos.listas.find(l => l.id === pantalla.id);
+const faltan = l => l.items.filter(x => x.p);
+const orden = l => [...new Set([...l.orden, ...SECCIONES.map(s => s.id)])].filter(id => SEC[id]);
+
+// ============================================================================
+// PINTAR
+// ============================================================================
+const svg = (i, cl = '') => `<svg class="linea ${cl}" viewBox="0 0 48 48" aria-hidden="true"><path d="${ICO[i] || ICO.bolsa}"/></svg>`;
+const mini = d => `<svg class="linea" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const M = {
+  lapiz: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', equis: 'M6 6l12 12M18 6L6 18', mas: 'M12 5v14M5 12h14',
+  comparte: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', ordena: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4', basura: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  escoba: 'M5 12l5 5L20 7', movil: 'M7 3h10v18H7zM11 18h2', refresca: 'M20 11a8 8 0 1 0-2 6M20 4v7h-7', sube: 'M12 19V5M6 11l6-6 6 6', baja: 'M12 5v14M6 13l6 6 6-6'
+};
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+function pinta() {
+  const l = lista(), en = !!l;
+  $('inicio').hidden = en; $('lista').hidden = !en;
+  if (en) pintaLista(l); else pintaInicio();
+}
+function pintaInicio() {
+  $('tarjetas').innerHTML = datos.listas.map(l => {
+    const f = faltan(l);
+    return `<button type="button" class="tarjeta" onclick="abreLista('${l.id}')">${svg('bolsa')}<span><b>${esc(l.nombre)}</b><small>${f.length ? plural(f.length, 'producto', 'productos') + ': ' + esc(f.map(x => x.n).slice(0, 6).join(', ')) : 'Nada pendiente'}</small></span></button>`;
+  }).join('') + `<button type="button" class="tarjeta nueva" onclick="hojaNombre()">${mini(M.mas)}<span><b>Nueva lista</b><small>Para otra tienda o para otra persona</small></span></button>`;
+}
+function tarjeta(x, pend, origen) {
+  return `<div class="ficha ${pend ? 'pend' : ''}"><button type="button" class="toca" data-k="${esc(x.k)}" data-o="${origen}" aria-label="${esc(x.n + (x.d ? ', ' + x.d : '') + (pend ? '. Marcar como comprado' : '. Añadir a la lista'))}">${x.i ? svg(x.i) : `<span class="letra" aria-hidden="true">${esc([...x.n][0])}</span>`}<b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</button>${pend ? `<button type="button" class="lapiz" data-edita="${esc(x.k)}" aria-label="Editar ${esc(x.n)}">${mini(M.lapiz)}</button>` : ''}</div>`;
+}
+function pliegue(id, icono, nombre, dentro) {
+  const ab = abiertas.has(id);
+  return `<button type="button" class="pliegue" data-pliega="${id}" aria-expanded="${ab}">${svg(icono)}<span>${esc(nombre)}</span><svg class="linea fle" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>${ab ? `<div class="rejilla">${dentro()}</div>` : ''}`;
+}
+function pintaLista(l) {
+  const a = document.activeElement, foco = a?.dataset?.k ? [a.dataset.k, a.dataset.o] : null;
+  $('titulo').textContent = l.nombre;
+  const f = faltan(l), rec = l.items.filter(x => !x.p).sort((x, y) => y.t - x.t).slice(0, 24), ord = orden(l);
+  const pend = new Map(f.map(x => [x.k, x]));
+  let h = f.length ? `<p class="cuenta">${f.length === 1 ? 'Falta 1 producto' : `Faltan ${f.length} productos`}. Toca lo que ya tengas.</p>`
+    : `<div class="vacia">${svg('bolsa')}<b>${rec.length ? 'Todo comprado' : 'Lista vacía'}</b>Escribe abajo lo que falta o elígelo por secciones.</div>`;
+  ord.forEach(s => {
+    const g = f.filter(x => x.s === s).sort((x, y) => x.n.localeCompare(y.n, 'es'));
+    if (g.length) h += `<h2 class="sec">${SEC[s].nombre}</h2><div class="rejilla">${g.map(x => tarjeta(x, true, 'l')).join('')}</div>`;
+  });
+  if (rec.length) h += `<h2 class="gr">Comprado hace poco</h2>${pliegue('rec', 'bolsa', 'Volver a añadir', () => rec.map(x => tarjeta({ ...x, d: '' }, false, 'r')).join(''))}`;
+  h += '<h2 class="gr">Añadir por secciones</h2>';
+  ord.forEach(s => {
+    const propios = Object.entries(datos.propios).filter(([, x]) => x.s === s).map(([k, x]) => ({ k, ...x }));
+    const todo = [...SEC[s].prod, ...propios].sort((x, y) => x.n.localeCompare(y.n, 'es'));
+    if (todo.length) h += pliegue(s, SEC[s].icono, SEC[s].nombre, () => todo.map(x => tarjeta({ ...x, d: pend.get(x.k)?.d }, pend.has(x.k), 'c')).join(''));
+  });
+  $('cuerpo').innerHTML = h;
+  if (foco) [...document.querySelectorAll('.toca')].find(b => b.dataset.k === foco[0] && b.dataset.o === foco[1])?.focus({ preventScroll: true });
+  sugiere();
+}
+
+// ============================================================================
+// AÑADIR, COMPRAR Y EDITAR
+// ============================================================================
+function pon(l, n, d) { // devuelve true si ya estaba pendiente
+  const k = clave(n); let x = l.items.find(y => y.k === k);
+  const ya = !!x?.p;
+  if (!x) { x = { k, n, d: '', ...ficha(n) }; l.items.push(x); if (!CAT.has(k) && !datos.propios[k]) datos.propios[k] = { n, s: x.s, i: x.i }; }
+  if (d || !ya) x.d = d || '';
+  x.p = true; x.t = Date.now();
+  return ya;
+}
+function quitaPend(l, k) {
+  const x = l.items.find(y => y.k === k); if (!x) return;
+  x.p = false; x.t = Date.now();
+  const viejos = l.items.filter(y => !y.p).sort((a, b) => b.t - a.t).slice(60);
+  l.items = l.items.filter(y => !viejos.includes(y));
+}
+function anade(texto) {
+  const l = lista(), cosas = trocea(texto).map(entiende).filter(x => clave(x.n)); if (!l || !cosas.length) return;
+  let ya = 0;
+  cambia(() => cosas.forEach(x => { if (pon(l, x.n, x.d)) ya++; }));
+  if (cosas.length === 1) avisa(ya ? (cosas[0].d ? `${cosas[0].n}: ahora ${cosas[0].d}.` : `${cosas[0].n} ya estaba en la lista.`) : `${cosas[0].n}: en la lista.`);
+  else avisa(`${cosas.length} productos en la lista.`);
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); const c = $('campo'); if (!c.value.trim()) return c.focus(); const t = c.value; c.value = ''; anade(t); c.focus(); });
+$('campo').addEventListener('input', () => { $('avisos').innerHTML = ''; sugiere(); }); // el aviso no tapa las sugerencias
+
+function sugiere() {
+  const l = lista(), caja = $('sug'), txt = $('campo').value; let r = [];
+  const { n, d } = entiende(txt.split(',').pop()), q = llano(n);
+  if (l && q.length > 1) {
+    const todos = [...CAT.values(), ...Object.entries(datos.propios).map(([k, x]) => ({ k, ...x }))];
+    r = todos.map(x => { const y = llano(x.n); return [y.startsWith(q) ? 0 : y.includes(' ' + q) ? 1 : 9, x]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length).slice(0, 8).map(x => x[1]);
+  }
+  caja.hidden = !r.length;
+  caja.innerHTML = r.map(x => `<button type="button" class="${l.items.some(y => y.k === x.k && y.p) ? 'pend' : ''}" data-n="${esc(x.n)}" data-d="${esc(d)}">${svg(x.i)}${esc(x.n)}</button>`).join('');
+}
+$('sug').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = $('campo'), antes = c.value.split(',').slice(0, -1).join(','); c.value = '';
+  anade((antes ? antes + ',' : '') + (b.dataset.d ? b.dataset.d + ' ' : '') + b.dataset.n); c.focus();
+});
+
+let largo = 0, fueLargo = false;
+$('cuerpo').addEventListener('click', e => {
+  if (fueLargo) { fueLargo = false; return; }
+  const l = lista(), ed = e.target.closest('[data-edita]'), pl = e.target.closest('[data-pliega]'), b = e.target.closest('.toca');
+  if (ed) return hojaProducto(ed.dataset.edita);
+  if (pl) { const id = pl.dataset.pliega; abiertas.has(id) ? abiertas.delete(id) : abiertas.add(id); pinta(); return document.querySelector(`[data-pliega="${id}"]`)?.focus({ preventScroll: true }); }
+  if (!b) return;
+  const k = b.dataset.k, x = l.items.find(y => y.k === k) || CAT.get(k) || { k, ...datos.propios[k] };
+  if (x.p) cambia(() => quitaPend(l, k), `${x.n}: comprado.`);
+  else cambia(() => pon(l, x.n, ''), `${x.n}: en la lista.`);
+});
+// Mantener el dedo sobre un producto pendiente también lo edita
+$('cuerpo').addEventListener('pointerdown', e => {
+  fueLargo = false; const b = e.target.closest('.ficha.pend .toca'); if (!b) return;
+  clearTimeout(largo); largo = setTimeout(() => { fueLargo = true; hojaProducto(b.dataset.k); }, 550);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('cuerpo').addEventListener(t, () => clearTimeout(largo)));
+addEventListener('scroll', () => clearTimeout(largo), { passive: true });
+$('cuerpo').addEventListener('contextmenu', e => { if (e.target.closest('.toca')) e.preventDefault(); });
+
+// ---- Dictar ----
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reco = null; $('micro').hidden = !Reco;
+function dictar() {
+  if (reco) return reco.stop();
+  reco = new Reco(); reco.lang = 'es-ES'; reco.interimResults = false;
+  const b = $('micro'); b.classList.add('oyendo'); b.setAttribute('aria-label', 'Parar de dictar');
+  avisa('Te escucho. Di, por ejemplo: leche, huevos y pan.');
+  reco.onresult = e => anade(e.results[0][0].transcript);
+  reco.onerror = e => { if (e.error !== 'aborted') avisa(e.error === 'not-allowed' ? 'Da permiso al micrófono en el navegador para dictar.' : 'No te he oído bien. Prueba otra vez.'); };
+  reco.onend = () => { reco = null; b.classList.remove('oyendo'); b.setAttribute('aria-label', 'Dictar'); };
+  try { reco.start(); } catch (e) { reco.onend(); }
+}
+
+// ============================================================================
+// PANTALLAS Y HOJAS (el botón atrás del móvil cierra la hoja o vuelve)
+// ============================================================================
+let hoja = false, trasCerrar = null, volvioDe = null, yInicio = 0;
+try { history.replaceState(pantalla, ''); history.scrollRestoration = 'manual'; } catch (e) {}
+function abreLista(id) { yInicio = scrollY; pantalla = { p: 'lista', id }; history.pushState(pantalla, ''); abiertas.clear(); $('campo').value = ''; pinta(); scrollTo(0, 0); }
+addEventListener('popstate', e => {
+  if (hoja) { $('hojas').innerHTML = ''; hoja = false; document.body.style.overflow = ''; const f = trasCerrar; trasCerrar = null; if (volvioDe?.isConnected) volvioDe.focus({ preventScroll: true }); if (f) f(); return; }
+  if (reco) reco.abort();
+  pantalla = e.state?.p === 'lista' && datos.listas.some(l => l.id === e.state.id) ? { p: 'lista', id: e.state.id } : { p: 'inicio' };
+  pinta(); scrollTo(0, pantalla.p === 'inicio' ? yInicio : 0);
+});
+function abreHoja(titulo, html, lado) {
+  volvioDe = document.activeElement; $('avisos').innerHTML = '';
+  $('hojas').innerHTML = `<div class="velo ${lado ? 'lado' : ''}"><div class="hoja" role="dialog" aria-modal="true" aria-label="${esc(titulo)}" tabindex="-1"><div class="hoja-cab"><h2>${esc(titulo)}</h2><button type="button" class="redondo" onclick="cierraHoja()" aria-label="Cerrar">${mini(M.equis)}</button></div>${html}</div></div>`;
+  if (!hoja) history.pushState({ ...pantalla, hoja: 1 }, '');
+  hoja = true; document.body.style.overflow = 'hidden';
+  $('hojas').querySelector('.hoja').focus({ preventScroll: true });
+}
+function cierraHoja(despues) { if (!hoja) return; trasCerrar = despues || null; history.back(); }
+let velo = false;
+$('hojas').addEventListener('pointerdown', e => { velo = e.target.classList.contains('velo'); });
+$('hojas').addEventListener('click', e => { if (velo && e.target.classList.contains('velo')) cierraHoja(); });
+addEventListener('keydown', e => {
+  if (!hoja) return;
+  if (e.key === 'Escape') return cierraHoja();
+  if (e.key === 'Tab') { // el foco no sale de la hoja
+    const f = [...$('hojas').querySelectorAll('button:not(:disabled),input,select,summary')].filter(x => x.offsetParent), a = document.activeElement;
+    if (e.shiftKey && (a === f[0] || a.classList.contains('hoja'))) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+function hojaProducto(k) {
+  const x = lista()?.items.find(y => y.k === k); if (!x) return;
+  abreHoja(x.n, `<form id="fp"><label for="pd">Cantidad o nota</label><input id="pd" maxlength="60" value="${esc(x.d)}" placeholder="Ej.: 2 paquetes, sin azúcar" autocomplete="off">
+    <div class="chips">${['1', '2', '3', '6', '500 g', '1 kg', '1 l'].map(t => `<button type="button" onclick="pd.value='${t}'">${t}</button>`).join('')}</div>
+    <label for="pn">Nombre</label><input id="pn" maxlength="60" value="${esc(x.n)}" autocomplete="off">
+    <label for="ps">Sección</label><select id="ps">${SECCIONES.map(s => `<option value="${s.id}" ${s.id === x.s ? 'selected' : ''}>${s.nombre}</option>`).join('')}</select>
+    <button class="b1" type="submit">Guardar</button><button class="b2" type="button" id="pq">Quitar de la lista</button></form>`);
+  $('fp').onsubmit = e => {
+    e.preventDefault(); const l = lista(), n = $('pn').value.trim() || x.n, d = $('pd').value.trim(), s = $('ps').value, k2 = clave(n);
+    if (k2 !== k && l.items.some(y => y.k === k2 && y.p)) return avisa(`${n} ya está en la lista.`);
+    cierraHoja(() => cambia(() => {
+      if (k2 !== k) { l.items = l.items.filter(y => y.k !== k2); x.i = ficha(n).i; }
+      Object.assign(x, { k: k2, n, d, s });
+      if (!CAT.has(k2)) { if (k2 !== k) delete datos.propios[k]; datos.propios[k2] = { n, s, i: x.i }; }
+    }));
+  };
+  // Quitar un producto propio lo borra también del catálogo, si no está en otra lista
+  $('pq').onclick = () => cierraHoja(() => cambia(() => { const l = lista(); l.items = l.items.filter(y => y.k !== k); if (!datos.listas.some(o => o.items.some(y => y.k === k))) delete datos.propios[k]; }, `${x.n}: quitado.`));
+}
+function hojaNombre(l) {
+  abreHoja(l ? 'Cambiar el nombre' : 'Nueva lista', `<form id="fn"><label for="nn">Nombre de la lista</label><input id="nn" maxlength="40" value="${esc(l?.nombre)}" placeholder="Ej.: Frutería" autocomplete="off">
+    ${l ? '' : `<div class="chips">${['Supermercado', 'Frutería', 'Farmacia', 'Casa'].map(t => `<button type="button" onclick="nn.value='${t}'">${t}</button>`).join('')}</div>`}<button class="b1" type="submit">${l ? 'Guardar' : 'Crear lista'}</button></form>`);
+  $('nn').focus();
+  $('fn').onsubmit = e => {
+    e.preventDefault(); const n = $('nn').value.trim(); if (!n) return avisa('Escribe un nombre.');
+    cierraHoja(() => { if (l) return cambia(() => { lista().nombre = n; }); const x = listaNueva(n); cambia(() => datos.listas.push(x)); abreLista(x.id); });
+  };
+}
+function hojaOpciones() {
+  const l = lista(), op = (i, t, f) => `<button type="button" class="op" onclick="cierraHoja(${f})">${mini(M[i])}${t}</button>`;
+  abreHoja(l.nombre, op('comparte', 'Enviar la lista', 'envia') + op('ordena', 'Ordenar las secciones', 'hojaOrden') + op('lapiz', 'Cambiar el nombre', '()=>hojaNombre(lista())') + (faltan(l).length ? op('escoba', 'Marcar todo como comprado', 'todoComprado') : '') + op('basura', 'Borrar la lista', 'borraLista'));
+}
+function todoComprado() { const l = lista(); cambia(() => faltan(l).forEach(x => quitaPend(l, x.k)), 'Todo comprado.'); }
+function borraLista() { // se borra al momento, con «Deshacer»
+  const l = lista(); cambia(() => { datos.listas = datos.listas.filter(x => x !== l); }, `Lista «${l.nombre}» borrada.`);
+  history.back();
+}
+async function envia() {
+  const l = lista(), f = faltan(l); if (!f.length) return avisa('No hay nada pendiente que enviar.');
+  const t = l.nombre + '\n' + orden(l).map(s => [SEC[s].nombre, f.filter(x => x.s === s)]).filter(x => x[1].length).map(([n, g]) => `\n${n}\n${g.map(x => `- ${x.n}${x.d ? ` (${x.d})` : ''}`).join('\n')}`).join('\n');
+  if (navigator.share) { try { return await navigator.share({ title: l.nombre, text: t }); } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(t); avisa('Lista copiada. Pégala donde quieras.'); } catch (e) { avisa('No se ha podido copiar la lista.'); }
+}
+function hojaOrden() {
+  abreHoja('Ordenar las secciones', '<p style="margin:0 0 8px;color:var(--suave)">Ponlas en el orden en que recorres la tienda. Cada lista tiene el suyo.</p><div id="oo"></div><button type="button" class="b1" onclick="cierraHoja()">Listo</button>');
+  pintaOrden();
+}
+function pintaOrden() {
+  const o = orden(lista());
+  $('oo').innerHTML = o.map((s, i) => `<div class="fila">${svg(SEC[s].icono, 'ic')}<span>${SEC[s].nombre}</span><button type="button" class="redondo" id="s-${s}" onclick="mueve(${i},-1)" ${i ? '' : 'disabled'} aria-label="Subir ${SEC[s].nombre}">${mini(M.sube)}</button><button type="button" class="redondo" id="b-${s}" onclick="mueve(${i},1)" ${i < o.length - 1 ? '' : 'disabled'} aria-label="Bajar ${SEC[s].nombre}">${mini(M.baja)}</button></div>`).join('');
+}
+function mueve(i, d) {
+  const l = lista(), o = orden(l), s = o[i]; [o[i], o[i + d]] = [o[i + d], o[i]]; l.orden = o; guarda(); pinta(); pintaOrden();
+  const b = $((d < 0 ? 's-' : 'b-') + s); (b.disabled ? $((d < 0 ? 'b-' : 's-') + s) : b).focus();
+}
+
+// ============================================================================
+// MENÚ ☰, AVISOS, INSTALAR Y ACTUALIZAR
+// ============================================================================
+function abrirMenu() {
+  let t = 'auto'; try { t = localStorage.getItem('amablecooking-tema') || 'auto'; } catch (e) {}
+  abreHoja('Menú', `${instalada ? '' : `<button type="button" class="op" onclick="cierraHoja(instalarApp)">${mini(M.movil)}Instalar en el móvil</button>`}
+    <details><summary>Cómo funciona</summary>
+      <p>Escribe abajo lo que falta y pulsa +. Puedes poner la cantidad («2 leche», «1 kg de patatas») y varias cosas separadas por comas.</p>
+      <p>Toca un producto cuando ya lo tengas. Si te equivocas, pulsa Deshacer.</p>
+      <p>Con el lápiz cambias la cantidad, el nombre o la sección.</p>
+      <p>En los tres puntos de cada lista puedes enviarla, ordenar las secciones o borrarla.</p>
+      <p>Tus listas se guardan solo en este dispositivo. Si borras los datos del navegador, se borran.</p></details>
+    <div class="rotulo">Tema</div><div class="tres" id="tema">${[['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']].map(([v, n]) => `<button type="button" data-t="${v}" aria-pressed="${v === t}" onclick="ponTema('${v}')">${n}</button>`).join('')}</div>
+    <div class="pie">Amable Cooking ${VERSION}<button type="button" class="b2" id="act" onclick="actualizarYa()">Buscar una versión nueva</button><p id="actTxt" aria-live="polite"></p></div>`, true);
+}
+function ponTema(t) { try { localStorage.setItem('amablecooking-tema', t); } catch (e) {} aplicaTema(); document.querySelectorAll('#tema button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); }
+
+let relojAviso = 0;
+function avisa(t, deshacer) {
+  clearTimeout(relojAviso); const d = document.createElement('div'), s = document.createElement('span'); d.className = 'toast'; s.textContent = t; d.append(s);
+  if (deshacer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Deshacer'; b.onclick = () => { $('avisos').innerHTML = ''; deshacer(); }; d.append(b); }
+  $('avisos').replaceChildren(d); relojAviso = setTimeout(() => { $('avisos').innerHTML = ''; }, deshacer ? 5500 : 3000);
+}
+
+function cerrarSplash() { const s = $('splash'); if (!s || s.classList.contains('fuera')) return; s.classList.add('fuera'); setTimeout(() => s.remove(), 450); }
+document.querySelectorAll('[data-ver]').forEach(e => { e.textContent = VERSION; });
+setTimeout(cerrarSplash, 1500);
+
+let instEvt = null;
+const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, esIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+$('instalar').hidden = instalada || !esIOS;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; $('instalar').hidden = false; });
+addEventListener('appinstalled', () => { instEvt = null; $('instalar').hidden = true; avisa('Amable Cooking instalada. Ya la tienes en tu pantalla de inicio.'); });
+async function instalarApp() {
+  if (instEvt) { instEvt.prompt(); await instEvt.userChoice.catch(() => {}); instEvt = null; $('instalar').hidden = true; }
+  else avisa(esIOS ? 'Toca Compartir y luego «Añadir a pantalla de inicio».' : 'Abre el menú del navegador (⋮) y toca «Instalar aplicación».');
+}
+
+// Resumen para Grow Panel
+function resumenGP() {
+  const n = datos.listas.reduce((s, l) => s + faltan(l).length, 0);
+  const r = { estado: 'ok', mensaje: n ? `${plural(n, 'producto', 'productos')} por comprar` : 'Nada pendiente de comprar', cifras: [{ valor: n, etiqueta: 'por comprar' }, { valor: datos.listas.length, etiqueta: 'listas' }], version: VERSION };
+  window.growPanelResumen = r; try { window.GrowPanel?.resumen?.(r); } catch (e) {}
+}
+
+// Autoactualización (receta de Amable Sleep)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+const ocupado = () => hoja || !!reco || !!$('campo').value || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName);
+async function versionPublicada() { const r = await fetch('./version.txt?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('red'); return ((await r.text()).trim().match(/^v[\d.]+$/) || [])[0]; }
+function recarga(v) { try { sessionStorage.setItem('amablecooking-recarga', v); } catch (e) {} setTimeout(() => location.reload(), 900); }
+let ultMira = 0;
+async function miraVersion() {
+  if (Date.now() - ultMira < 60e3 || location.protocol !== 'https:') return; ultMira = Date.now();
+  try {
+    const v = await versionPublicada(); let ya = false; try { ya = sessionStorage.getItem('amablecooking-recarga') === v; } catch (e) {}
+    if (v && v !== VERSION && !ya && !ocupado()) { avisa(`Actualizando a la ${v}…`); recarga(v); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) miraVersion(); });
+addEventListener('load', () => setTimeout(miraVersion, 4000));
+async function actualizarYa() {
+  const t = $('actTxt'); t.textContent = 'Buscando…';
+  try { const v = await versionPublicada(); if (v === VERSION) t.textContent = `Ya tienes la última versión, la ${VERSION}.`; else { t.textContent = `Actualizando a la ${v}…`; recarga(v); } }
+  catch (e) { t.textContent = 'No hay conexión. Prueba otra vez.'; }
+}
+
+guarda(); pinta();
+navigator.storage?.persist?.().catch(() => {});
+</script>
+<script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="amable-cooking" data-nombre="Amable Cooking" defer></script>
+</body>
+</html>
